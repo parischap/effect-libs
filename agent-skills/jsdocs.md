@@ -2,23 +2,21 @@
 
 Modules in this repo are published to NPM and need to receive more thorough JSDocs (except modules in `esm/internal` that can be documented normally)
 
-# Module-level JSDoc
+# Module header
 
 Brief description, "Mental model" section, "Common tasks" (linked list), "Gotchas", "Quickstart" + example, `@see`.
 
 ````ts
 /**
- * Utilities for working with immutable arrays in a functional style.
- * All functions treat arrays as immutable — they return new arrays
- * rather than mutating the input.
+ * Utilities for working with immutable arrays in a functional style. All functions treat arrays as
+ * immutable — they return new arrays rather than mutating the input.
  *
  * ## Mental model
  *
  * - **`Array<A>`** is a standard JS array. All functions return new arrays.
- * - **`NonEmptyReadonlyArray<A>`** is a readonly array guaranteed to have
- *   at least one element.
- * - Most functions are **dual** — callable as `Array.fn(array, arg)` or
- *   piped as `pipe(array, Array.fn(arg))`.
+ * - **`NonEmptyReadonlyArray<A>`** is a readonly array guaranteed to have at least one element.
+ * - Most functions are **dual** — callable as `Array.fn(array, arg)` or piped as `pipe(array,
+ *   Array.fn(arg))`.
  *
  * ## Common tasks
  *
@@ -28,8 +26,8 @@ Brief description, "Mental model" section, "Common tasks" (linked list), "Gotcha
  *
  * ## Gotchas
  *
- * - {@link fromIterable} returns the original array reference when given
- *   an array; use {@link copy} if you need a fresh array.
+ * - {@link fromIterable} returns the original array reference when given an array; use {@link copy}
+ *   if you need a fresh array.
  * - {@link range}(start, end) is inclusive on both ends.
  *
  * ## Quickstart
@@ -37,18 +35,18 @@ Brief description, "Mental model" section, "Common tasks" (linked list), "Gotcha
  * **Example** (Basic operations)
  *
  * ```ts
- * import { Array } from "effect"
- * const nums = Array.make(1, 2, 3)
- * console.log(Array.map(nums, (n) => n * 2)) // [2, 4, 6]
+ * import { Array } from 'effect';
+ * const nums = Array.make(1, 2, 3);
+ * console.log(Array.map(nums, (n) => n * 2)); // [2, 4, 6]
  * ```
  *
  * @see {@link make} — create an array
  */
 ````
 
-# Function-level JSDoc
+# Top level item (function, variable, class, type, interface...)
 
-- Exported: one-line imperative summary, bullet points (use cases, guarantees, edge cases), **Example**, `@see`, `@category`.
+- Exported: one-line imperative summary, bullet points (use cases, guarantees, edge cases), **Example**, `@see`, `@category` tags.
 - Non-exported: brief description, no tag.
 
 ````ts
@@ -121,10 +119,10 @@ export const isArray: ...
  * **Example** (Creating a range)
  *
  * ```ts
- * import { Array } from "effect"
+ * import { Array } from 'effect';
  *
- * const result = Array.range(1, 3)
- * console.log(result) // [1, 2, 3]
+ * const result = Array.range(1, 3);
+ * console.log(result); // [1, 2, 3]
  * ```
  */
 ````

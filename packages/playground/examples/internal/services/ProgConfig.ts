@@ -3,6 +3,18 @@ import { Config, ConfigProvider, Effect, FileSystem, Layer, Redacted } from 'eff
 
 import * as Constants from './Constants.js';
 
+const loggingMode = Config.Literals(
+  ['ConsoleLogging', 'TxtLogging', 'JsonLogging', 'DevTools'],
+  'LOGGING_MODE',
+);
+
+/**
+ * Possible LoggingMode values
+ *
+ * @category Models
+ */
+export type LoggingMode = Config.Success<typeof loggingMode>;
+
 /**
  * Configuration service
  *
@@ -11,22 +23,22 @@ import * as Constants from './Constants.js';
 export const Service = Config.all({
   /** Maximal number of `Fiber`'s allowed to run concurrently in one operation */
   maxConcurrencyNumber: Config.Finite('MAX_CONCURRENCY_NUMBER').pipe(Config.withDefault(10)),
-  /** Minimum log level, under which `Effect.log*` is a no-op */
+  /**
+   * Minimum log level, under which `Effect.log*` is a no-op. Use `None` to completely deactivate
+   * logging
+   */
   minLogLevel: Config.LogLevel('MIN_LOG_LEVEL').pipe(Config.withDefault('Info')),
   /**
-   * Logging uses a mixture of effect logging and tracing:
+   * Logging uses a mixture of effect logging and tracing: log lines are recorded as events of the
+   * traces. Where logs and traces are sent:
    *
-   * - `DefaultTracing`: Default effect tracer. In dev, you can use DevTools vscode extension to view
-   *   traces, which contain logs as events.
-   * - 'ConsoleLogging', 'TxtLogging', 'JsonLogging': a custom tracer is setup that logs trace starts,
-   *   trace ends and trace events. Depending on the value, it logs to the console, to a txt or to a
-   *   JSON file.
-   * - 'None': Tracing and logging are deactivated.
+   * - `ConsoleLogging`: to the console, using the default logger.
+   * - `TxtLogging`: to a txt file.
+   * - `JsonLogging`: to a JSON file.
+   * - `DevTools`: to the DevToolsServer. In dev, you can use the DevTools vscode extension to view
+   *   them.
    */
-  loggingMode: Config.Literals(
-    ['None', 'ConsoleLogging', 'TxtLogging', 'JsonLogging', 'DefaultTracing'],
-    'LOGGING_MODE',
-  ).pipe(Config.withDefault('DefaultTracing')),
+  loggingMode: loggingMode.pipe(Config.withDefault('DevTools')),
 
   // Only if the program uses a `pg` database
   /** Host */
