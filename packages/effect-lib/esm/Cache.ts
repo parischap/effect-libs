@@ -157,7 +157,7 @@ export class Type<in out A, in out B> extends MData.Class {
   }
 
   /** Returns the `id` of `this`. */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): string {
     return moduleTag;
   }
 

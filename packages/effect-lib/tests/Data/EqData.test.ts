@@ -21,7 +21,7 @@ describe('MEqData', () => {
     }
 
     /** Returns the `id` of `this` */
-    [MData.idSymbol](this: this): string | (() => string) {
+    [MData.idSymbol](this: this): string {
       return 'Foo';
     }
 

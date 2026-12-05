@@ -79,7 +79,7 @@ export class Type<out PlaceholderTypes extends MTypes.Object> extends MData.Clas
   readonly templateParts: InternalMTemplateParts.Type;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol]():  (() => string) {
     return function idSymbol(this: Type<PlaceholderTypes>) {
       return `${this.syntheticDescription}\n\n${this.placeholderDescription}`;
     };

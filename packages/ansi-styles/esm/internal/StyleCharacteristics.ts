@@ -123,7 +123,7 @@ export class Type extends MEqData.Class {
   }
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): (() => string) {
     return function idSymbol(this: Type) {
       const result = `${this.boldStyleCharacteristic.toString()}${this.dimStyleCharacteristic.toString()}\
 ${this.italicStyleCharacteristic.toString()}${this.underlinedStyleCharacteristic.toString()}\

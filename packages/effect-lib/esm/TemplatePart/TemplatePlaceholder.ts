@@ -74,7 +74,7 @@ export class Type<out N extends string, in out T> extends MData.Class {
   readonly tSchemaInstance: Schema.Codec<T>;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type<N, T>) {
       return getLabelledDescription(this);
     };

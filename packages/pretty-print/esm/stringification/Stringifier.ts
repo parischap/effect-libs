@@ -74,7 +74,7 @@ export class Type extends MEqData.Class {
   readonly stringify: MTypes.OneArgFunction<unknown, PPStringifiedValue.Type>;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return this.id;
     };

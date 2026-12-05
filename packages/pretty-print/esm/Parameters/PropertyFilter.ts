@@ -44,7 +44,7 @@ export class Type extends MEqData.Class {
   readonly action: MTypes.OneArgFunction<InternalPPValues.Type>;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return this.id;
     };

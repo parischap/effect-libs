@@ -43,7 +43,7 @@ export class Type<in C> extends MData.Class {
   readonly style: (c: C) => ASStyle.Type;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): (() => string) {
     return function idSymbol(this: Type<unknown>) {
       return this.id;
     };

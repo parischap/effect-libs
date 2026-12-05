@@ -60,7 +60,7 @@ export class Type extends MData.Class {
   readonly formatOrThrow: MTypes.OneArgFunction<BigDecimal.BigDecimal | number, string>;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return this.description;
     };

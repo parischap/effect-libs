@@ -87,7 +87,7 @@ export class Type<out Input, out Output, out Rest extends Input> extends MData.C
   }
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): string {
     return moduleTag;
   }
 

@@ -157,7 +157,7 @@ export class Type extends MData.Class {
   readonly weekday: Option.Option<number>;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): string {
     return moduleTag;
   }
 

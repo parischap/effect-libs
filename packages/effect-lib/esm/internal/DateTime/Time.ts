@@ -80,7 +80,7 @@ export class Type extends MData.Class {
   readonly millisecond: number;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): string{
     return moduleTag;
   }
 

@@ -57,7 +57,7 @@ export class Type<out A, out B> extends InternalMTreeNode.Type<A> {
   }
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): string {
     return moduleTag;
   }
 

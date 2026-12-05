@@ -44,7 +44,7 @@ export abstract class Type<out A> extends MEqData.Class {
   abstract _toPresentId(presentValue: A): string;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type<A>) {
       return Option.match(this.value, {
         onNone: MFunction.constEmptyString,

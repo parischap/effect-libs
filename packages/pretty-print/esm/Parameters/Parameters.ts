@@ -144,7 +144,7 @@ export class Type extends MEqData.Class {
   readonly propertyNumberClosingMark: string;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): string | (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return this.id;
     };

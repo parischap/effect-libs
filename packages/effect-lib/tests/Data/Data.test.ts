@@ -20,7 +20,7 @@ describe('MData', () => {
     }
 
     /** Returns the `id` of `this` */
-    [MData.idSymbol](): string | (() => string) {
+    [MData.idSymbol](): string {
       return 'Foo';
     }
 
@@ -75,7 +75,7 @@ describe('MData', () => {
       }
 
       /** Returns the `id` of `this` */
-      [MData.idSymbol](): string | (() => string) {
+      [MData.idSymbol](): string {
         return 'SecretFoo';
       }
 
