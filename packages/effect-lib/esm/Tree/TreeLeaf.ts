@@ -21,7 +21,7 @@ import * as MData from '../Data/Data.js';
 import * as InternalMTreeNode from '../internal/TreeNode.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

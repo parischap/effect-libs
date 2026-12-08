@@ -14,7 +14,7 @@ import type * as MTypes from '../types/types.js';
 import * as MData from '../Data/Data.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

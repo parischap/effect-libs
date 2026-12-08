@@ -2,10 +2,10 @@ import process, { getActiveResourcesInfo } from 'node:process';
 
 import { NodeRuntime } from '@effect/platform-node';
 import { Array, Cause, Console, Effect, Exit, HashSet, pipe, Runtime } from 'effect';
+import { Url } from 'effect/http';
 
-import * as ToQueueLogger from './internal/Logging/services/LoggerAndTracer.js';
-import * as LoggingBackend from './internal/Logging/services/LoggingBackend.js';
-import * as LoggingSettings from './internal/Logging/services/LoggingSettings.js';
+import * as ExitError from './internal/errors/ExitError.js';
+import * as LoggerAndTracer from './internal/Logging/services/LoggerAndTracer.js';
 import * as CompiledSchemas from './internal/services/CompiledSchemas.js';
 import * as Db from './internal/services/Db.js';
 import * as DbMigration from './internal/services/DbMigration.js';
@@ -33,30 +33,37 @@ const teardown: Runtime.Teardown = (exit, onExit) => {
   Runtime.defaultTeardown(exit, onExit);
 };
 
-// Url of the entry point
-const entryURL = new URL(import.meta.url);
-
 // Simulate a program
 const program = Effect.gen(function* () {
   yield* Console.log('Start');
   yield* Console.log('End');
 });
 
-const runnable = pipe(
-  program,
-  // Creates a Tracer.Span that englobes the whole program
-  Effect.withSpan('Main'),
-  Effect.provide([Db.live, DbMigration.live]),
-  Effect.provide(LoggingBackend.live),
-  Effect.provide(LoggingSettings.live),
-  Effect.provide([ProgConfig.live, CompiledSchemas.live(entryURL)]),
+const runnable = Effect.gen(function* () {
+  const entryUrl = yield* pipe(
+    import.meta.url,
+    Url.fromString,
+    Effect.fromResult,
+    Effect.catchTag('IllegalArgumentError', (e) =>
+      ExitError.make({
+        originalError: e,
+        message: `Error while creating URL from '${import.meta.url}'`,
+      }),
+    ),
+  );
 
-  // Starts queueing all tracing spans and logs
-  Effect.provide(ToQueueLogger.live),
-);
+  return yield* pipe(
+    program,
+    // Creates a Tracer.Span that englobes the whole program
+    Effect.withSpan('Main'),
+    Effect.provide([Db.live, DbMigration.live]),
+    Effect.provide([ProgConfig.live, CompiledSchemas.live(entryUrl)]),
+    Effect.provide(LoggerAndTracer.Type.live),
+  );
+});
 
 /*const runnable
   Effect.provide(ProgConfig.live),*/
 
 NodeRuntime.runMain(runnable, { teardown });
-Effect.catch;
+Effect.withSpan;

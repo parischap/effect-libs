@@ -54,7 +54,7 @@ import * as InternalMString from './internal/String.js';
 import * as MPredicate from './Predicate.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

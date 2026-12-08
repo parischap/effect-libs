@@ -64,7 +64,7 @@ import * as MData from './Data/Data.js';
 import * as InternalMCacheValueContainer from './internal/CacheValueContainer.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

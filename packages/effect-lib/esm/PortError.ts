@@ -37,7 +37,7 @@
 import * as Data from 'effect/Data';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

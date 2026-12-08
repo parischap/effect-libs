@@ -50,7 +50,7 @@ import * as Pipeable from 'effect/Pipeable';
 import * as Redactable from 'effect/Redactable';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

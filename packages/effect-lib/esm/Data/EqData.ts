@@ -59,7 +59,7 @@ import type * as Hash from 'effect/Hash';
 import * as MData from './Data.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */

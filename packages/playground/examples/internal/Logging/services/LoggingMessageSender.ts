@@ -1,28 +1,40 @@
-/** Module that sends a LoggingMessage to diverse backends */
+/**
+ * Module that sends a LoggingMessage to diverse backends : the console, txt/JSON files or the
+ * vscode DevTools extension
+ */
 
 import { NodeFileSystem } from '@effect/platform-node';
 import type { FileSystem } from 'effect';
 import {
+  LogLevel,
   Cause,
   Context,
   Effect,
   Layer,
   Logger,
-  LogLevel,
-  Record,
   pipe,
-  type PlatformError,
-  Result,
-  Fiber,
+  Duration,
+  LayerMap,
+  BigInt,
+  Option,
+  flow,
+  Clock,
+  MutableList,
 } from 'effect';
 import { DevToolsClient } from 'effect/devtools';
 import { Socket } from 'effect/socket';
 
-import * as LoggingMessage from '../models/LoggingMessage.js';
-import * as Constants from './Constants.js';
+import { MFunction, MString } from '@parischap/effect-lib';
+
+import type * as LoggingContext from '../models/LoggingContext.js';
+
+import * as ExitError from '../../errors/ExitError.js';
+import * as Constants from '../../services/Constants.js';
+import * as LoggingSpan from '../models/LoggingSpan.js';
+import * as LoggingSpanEvent from '../models/LoggingSpanEvent.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */
@@ -31,53 +43,125 @@ export const moduleTag = '@parischap/my-app/internal/Logging/services/LoggingMes
 /** Url of the DevToolsServer */
 const devToolsUrl = 'ws://localhost:34437';
 
-/** Service that sends a Message to a Logging backend */
+/**
+ * The Logmlevel at which logging and tracing must take place by default
+ *
+ * @category Constants
+ */
+export const defaultLogLevel: LogLevel.Severity = 'Debug';
+
+/**
+ * A LoggingMessageSender
+ *
+ * @category Services
+ */
 export class Type extends Context.Service<
   Type,
   {
-    /** Sends a message */
-    readonly send: (minLogLevel: LogLevel.LogLevel) => (message: LoggingMessage.Type) => void;
+    /** Sends a Span */
+    readonly sendSpan: (span: LoggingSpan.Type) => void;
+    /** Sends a SpanEvent */
+    readonly sendSpanEvent: (params: {
+      readonly spanEvent: LoggingSpanEvent.Type;
+      readonly loggingContext: LoggingContext.Type;
+      readonly usesDefaultLoggingContext: boolean;
+    }) => void;
   }
 >()(moduleTag) {
   /** Builds an implementation from a Logger used as backend */
   private static liveFromLogger(logger: Logger.Logger<unknown, void>): Layer.Layer<Type> {
-    return Layer.succeed(Type, {
-      send: (minLogLevel) => (message) => {
-        const {
-          validatedFiber,
-          validatedLogLevel,
-          validatedCause,
-          text,
-          attributes,
-          validatedTimestamp,
-        } = LoggingMessage.decode(message);
+    return Layer.effect(
+      Type,
+      Effect.gen(function* () {
+        const defaultLoggingFiber = yield* Effect.fiber;
 
-        const fiber = Result.getOrElse(validatedFiber, (c) => {
-          return Fiber.getCurrent();
-        });
+        return {
+          sendSpan: (span) => {
+            const message = MutableList.make<unknown>();
 
-        const logLevel = Result.getOrElse(validatedLogLevel, (e) => {
-          return 'All' as const;
-        });
-        if (LogLevel.isLessThan(logLevel, minLogLevel)) return;
+            const fiber = pipe(
+              span,
+              LoggingSpan.toFiber,
+              Option.getOrElse(() => {
+                MutableList.append(
+                  message,
+                  'Following message is logged using default logging fiber. ',
+                );
+                return defaultLoggingFiber;
+              }),
+            );
 
-        const annotations = {
-          ...pipe(
-            attributes,
-            Record.filter((_, key) => !startsWithEffectKey(key) && !startsWithModuleTag(key)),
-          ),
-          traceId: message.traceId,
+            const timestamp = pipe(
+              span,
+              LoggingSpan.toNanoTimestamp,
+              BigInt.divideUnsafe(1_000_000n),
+              BigInt.toNumber,
+              Option.getOrElse(() => {
+                MutableList.append(message, 'Following message had erroneous timestamp. ');
+                return defaultLoggingFiber.getRef(Clock.Clock).currentTimeMillisUnsafe();
+              }),
+            );
+
+            MutableList.append(message, LoggingSpan.toLoggingMessage(span));
+
+            MutableList.append(message, {
+              ...LoggingSpan.toAnnotations(span),
+              traceId: span.traceId,
+            });
+
+            logger.log({
+              message: MutableList.toArray(message),
+              logLevel:
+                LogLevel.isLessThan(defaultLogLevel, 'Warn') && message.length > 2
+                  ? 'Warn'
+                  : defaultLogLevel,
+              cause: Cause.empty,
+              fiber,
+              date: new Date(timestamp),
+            });
+          },
+
+          sendSpanEvent: ({ spanEvent, loggingContext, usesDefaultLoggingContext }) => {
+            const message = MutableList.make<unknown>();
+
+            if (usesDefaultLoggingContext)
+              MutableList.append(
+                message,
+                'Following message is logged using default logging context. ',
+              );
+
+            const timestamp = pipe(
+              spanEvent,
+              LoggingSpanEvent.toNanoTimestamp,
+              BigInt.divideUnsafe(1_000_000n),
+              BigInt.toNumber,
+              Option.getOrElse(() => {
+                MutableList.append(message, 'Following message had erroneous timestamp. ');
+                return loggingContext.fiber.getRef(Clock.Clock).currentTimeMillisUnsafe();
+              }),
+            );
+
+            MutableList.append(message, spanEvent.name);
+
+            MutableList.append(message, {
+              ...LoggingSpanEvent.toAnnotations(spanEvent),
+              traceId: spanEvent.traceId,
+            });
+
+            const { logLevel } = loggingContext;
+
+            logger.log({
+              message: MutableList.toArray(message),
+              logLevel:
+                LogLevel.isLessThan(logLevel, 'Warn') && message.length > 2 ? 'Warn' : logLevel,
+              cause: loggingContext.cause,
+              fiber: loggingContext.fiber,
+              date: new Date(timestamp),
+            });
+          },
         };
-
-        logger.log({
-          message: [text, annotations],
-          logLevel,
-          cause: validatedCause,
-          fiber: validatedFiber,
-          date: new Date(validatedTimestamp),
-        });
-      },
-    });
+      }),
+    );
   }
 
   /** Builds an implementation that sends the messages to the DevToolsServer */
@@ -86,16 +170,27 @@ export class Type extends Context.Service<
     Effect.gen(function* () {
       const { sendUnsafe } = yield* DevToolsClient.DevToolsClient;
       return {
-        send: (minLogLevel) => (message) =>
-          Result.gen(function* () {
-            const { validatedLogLevel } = yield* decodeMessage(message);
-
-            if (LogLevel.isGreaterThanOrEqualTo(validatedLogLevel, minLogLevel))
-              sendUnsafe(stripMessage(message));
-          }),
+        sendSpan: flow(
+          // Remove `LoggingSpanEvent.fiberKey` attribute before sending it: it cannot be serialized and the `DevToolsServer` does not need it
+          LoggingSpan.clean,
+          sendUnsafe,
+        ),
+        sendSpanEvent: ({ spanEvent, usesDefaultLoggingContext }) =>
+          pipe(
+            spanEvent,
+            // Remove `LoggingSpanEvent.loggingContextKey` attribute before sending it: it cannot be serialized and the `DevToolsServer` does not need it
+            LoggingSpanEvent.clean,
+            MFunction.fIfTrue({
+              condition: usesDefaultLoggingContext,
+              f: LoggingSpanEvent.toWarning(
+                MString.prepend('Following message was logged without logging context. '),
+              ),
+            }),
+            sendUnsafe,
+          ),
       };
     }),
-  );
+  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for DevTools backend'));
 
   /** Builds an implementation that sends the messages to the DevToolsServer */
   static devToolsLive: Layer.Layer<Type> = Layer.provide(
@@ -104,78 +199,129 @@ export class Type extends Context.Service<
       DevToolsClient.layer,
       Layer.provide(Socket.layerWebSocket(devToolsUrl), Socket.layerWebSocketConstructorGlobal),
     ),
-  );
+  ).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for DevTools backend'));
 
   /** Builds an implementation that sends the messages to the console */
-  static consoleLoggingLive: Layer.Layer<Type> = Type.liveFromLogger(Logger.defaultLogger);
+  static consoleLoggingLive: Layer.Layer<Type> = Type.liveFromLogger(Logger.defaultLogger).pipe(
+    Layer.withSpan('Building LoggingMessageSender live Layer for console backend'),
+  );
 
   /** Builds an implementation that sends the messages to a txt file */
   static txtLoggingLayer: Layer.Layer<
     Type,
-    PlatformError.PlatformError,
+    ExitError.Type,
     FileSystem.FileSystem | Constants.Service
   > = Layer.unwrap(
     Effect.gen(function* () {
-      const { txtLogFilePath } = yield* Constants.Service;
+      const { txtLogFilePath, retryPolicy } = yield* Constants.Service;
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
-      const logger = yield* pipe(Logger.formatSimple, Logger.toFile(txtLogFilePath));
+      const logger = yield* pipe(
+        Logger.formatSimple,
+        Logger.toFile(txtLogFilePath),
+        Effect.retry(retryPolicy),
+        Effect.catchTag('PlatformError', (e) =>
+          ExitError.make({
+            originalError: e,
+            message: `Error while opening log file '${txtLogFilePath}'`,
+          }),
+        ),
+      );
       return Type.liveFromLogger(logger);
     }),
-  );
+  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for txt file backend'));
 
   /** Builds an implementation that sends the messages to a txt file */
-  static txtLoggingLive: Layer.Layer<Type, PlatformError.PlatformError> = Layer.provide(
-    Type.txtLoggingLayer,
-    [NodeFileSystem.layer, Constants.Service.live],
-  );
+  static txtLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.txtLoggingLayer, [
+    NodeFileSystem.layer,
+    Constants.Service.live,
+  ]).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for txt file backend'));
 
   /**
    * Builds an implementation that sends the messages to a txt file, or reverts to console logging
    * if the file can't be opened
    */
-  static txtOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchCause(Type.txtLoggingLive, (c) =>
-    Layer.unwrap(
-      Effect.gen(function* () {
-        yield* Effect.logWarning(
-          `Following error happened while trying to log to txt file: ${Cause.pretty(c)}. Logging to console instead.`,
-        );
-        return Type.consoleLoggingLive;
-      }),
+  static txtOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
+    Type.txtLoggingLive,
+    ExitError.moduleTag,
+    (c) =>
+      Layer.unwrap(
+        Effect.gen(function* () {
+          yield* Effect.logWarning(
+            `LoggingMessageSender Layer failure. Falling back to console backend`,
+          );
+          return Type.consoleLoggingLive;
+        }),
+      ),
+  ).pipe(
+    Layer.withSpan(
+      'Building LoggingMessageSender live Layer for txt file backend with console fallback',
     ),
   );
 
   /** Builds an implementation that sends the messages to a json file */
   static jsonLoggingLayer: Layer.Layer<
     Type,
-    PlatformError.PlatformError,
+    ExitError.Type,
     FileSystem.FileSystem | Constants.Service
   > = Layer.unwrap(
     Effect.gen(function* () {
-      const { jsonLogFilePath } = yield* Constants.Service;
+      const { jsonLogFilePath, retryPolicy } = yield* Constants.Service;
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
-      const logger = yield* pipe(Logger.formatJson, Logger.toFile(jsonLogFilePath));
+      const logger = yield* pipe(
+        Logger.formatJson,
+        Logger.toFile(jsonLogFilePath),
+        Effect.retry(retryPolicy),
+        Effect.catchTag('PlatformError', (e) =>
+          ExitError.make({
+            originalError: e,
+            message: `Error while opening log file '${jsonLogFilePath}'`,
+          }),
+        ),
+      );
       return Type.liveFromLogger(logger);
     }),
-  );
+  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for JSON file backend'));
 
   /** Builds an implementation that sends the messages to a json file */
-  static jsonLoggingLive: Layer.Layer<Type, PlatformError.PlatformError> = Layer.provide(
-    Type.jsonLoggingLayer,
-    [NodeFileSystem.layer, Constants.Service.live],
-  );
+  static jsonLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.jsonLoggingLayer, [
+    NodeFileSystem.layer,
+    Constants.Service.live,
+  ]).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for JSON file backend'));
 
   /**
    * Builds an implementation that sends the messages to a json file, or reverts to console logging
    * if the file can't be opened
    */
-  static jsonOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchCause(Type.jsonLoggingLive, (c) =>
-    Layer.unwrap(
-      Effect.gen(function* () {
-        yield* Effect.logWarning(
-          `Following error happened while trying to log to json file: ${Cause.pretty(c)}. Logging to console instead.`,
-        );
-        return Type.consoleLoggingLive;
-      }),
+  static jsonOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
+    Type.jsonLoggingLive,
+    ExitError.moduleTag,
+    (c) =>
+      Layer.unwrap(
+        Effect.gen(function* () {
+          yield* Effect.logWarning(
+            `LoggingMessageSender Layer failure. Falling back to console backend`,
+          );
+          return Type.consoleLoggingLive;
+        }),
+      ),
+  ).pipe(
+    Layer.withSpan(
+      'Building LoggingMessageSender live Layer for JSON file backend with console fallback',
     ),
   );
 }
+
+/**
+ * LayerMap that groups all live implementations (only one is built depending on the configuration)
+ *
+ * @category Services
+ */
+export class Layers extends LayerMap.Service<Layers>()(`${moduleTag}Layers`, {
+  layers: {
+    DevTools: Type.devToolsLive,
+    ConsoleLogging: Type.consoleLoggingLive,
+    TxtLogging: Type.txtOrConsoleLoggingLive,
+    JsonLogging: Type.jsonOrConsoleLoggingLive,
+  },
+  idleTimeToLive: Duration.infinity,
+}) {}

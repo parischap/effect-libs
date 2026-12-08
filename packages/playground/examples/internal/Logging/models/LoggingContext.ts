@@ -12,11 +12,11 @@ type TypeId = typeof TypeId;
  * @category Models
  */
 export class Type extends MData.Class {
-  /** The Fiber in which the logging or tracing occured */
+  /** The Fiber in which the logging occured */
   readonly fiber: Fiber.Fiber<unknown, unknown>;
-  /** The Fiber in which the logging or tracing occured */
+  /** The LogLevel at which the logging was sent */
   readonly logLevel: LogLevel.LogLevel;
-  /** The logged cause. Cause.Empty for a trace */
+  /** The logged cause */
   readonly cause: Cause.Cause<unknown>;
 
   /** Class constructor */

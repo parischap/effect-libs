@@ -1,6 +1,7 @@
 import { NodeFileSystem } from '@effect/platform-node';
 import { Config, ConfigProvider, Effect, FileSystem, Layer, Redacted } from 'effect';
 
+import * as ExitError from '../errors/ExitError.js';
 import * as Constants from './Constants.js';
 
 const loggingMode = Config.Literals(
@@ -78,25 +79,39 @@ export const Service = Config.all({
 export const layer = ConfigProvider.layer(
   Effect.gen(function* () {
     const { readFileString } = yield* FileSystem.FileSystem;
-    const { settingsPath } = yield* Constants.Service;
+    const { settingsPath, retryPolicy } = yield* Constants.Service;
 
     /**
      * Read config from a `settings.env` file. If there is no such file, e.g. in dev, default values
      * are used (so always define some for values used in the dev environment)
      */
     const settings = yield* readFileString(settingsPath, 'utf8').pipe(
-      Effect.catchReason('PlatformError', 'NotFound', () => Effect.succeed('')),
+      Effect.catchReason('PlatformError', 'NotFound', () =>
+        Effect.gen(function* () {
+          yield* Effect.log(`'${settingsPath}' not found: using default configuration`);
+          return '';
+        }),
+      ),
+      Effect.retry(retryPolicy),
+      Effect.catchTag('PlatformError', (e) =>
+        ExitError.make({
+          originalError: e,
+          message: `Error while reading configuration file '${settingsPath}'`,
+        }),
+      ),
     );
     return ConfigProvider.fromDotEnvContents(settings);
   }),
-);
+).pipe(Layer.withSpan('Building configuration Layer'));
 
 /**
  * Runnable configuration layer
  *
  * @category Layers
  */
-export const live = Layer.provide(layer, [NodeFileSystem.layer, Constants.Service.live]);
+export const live = Layer.provide(layer, [NodeFileSystem.layer, Constants.Service.live]).pipe(
+  Layer.withSpan('Building configuration live Layer'),
+);
 
 // Databases are not accessed in test env: all requests return fixed values => Db configuration needs not be mocked
 /**
@@ -111,4 +126,4 @@ export const test = ConfigProvider.layer(
     minLogLevel: 'Info',
     activateTraces: false,
   }),
-);
+).pipe(Layer.withSpan('Building configuration test Layer'));

@@ -32,7 +32,7 @@ import * as MData from '../Data/Data.js';
 import * as MEqData from '../Data/EqData.js';
 
 /**
- * Module tag.
+ * Module tag
  *
  * @category Module markers
  */
