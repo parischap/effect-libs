@@ -1,5 +1,5 @@
 /**
- * Module that sends a LoggingMessage to diverse backends : the console, txt/JSON files or the
+ * Module that sends a `LoggingMessage` to diverse backends : the console, txt/JSON files or the
  * vscode DevTools extension
  */
 
@@ -30,6 +30,7 @@ import type * as LoggingContext from '../models/LoggingContext.js';
 
 import * as ExitError from '../../errors/ExitError.js';
 import * as Constants from '../../services/Constants.js';
+import * as ProgConfig from '../../services/ProgConfig.js';
 import * as LoggingSpan from '../models/LoggingSpan.js';
 import * as LoggingSpanEvent from '../models/LoggingSpanEvent.js';
 
@@ -38,7 +39,7 @@ import * as LoggingSpanEvent from '../models/LoggingSpanEvent.js';
  *
  * @category Module markers
  */
-export const moduleTag = '@parischap/my-app/internal/Logging/services/LoggingMessageSender/';
+export const moduleTag = '@parischap/my-app/internal/Logging/services/LoggingInterface/';
 
 /** Url of the DevToolsServer */
 const devToolsUrl = 'ws://localhost:34437';
@@ -51,7 +52,7 @@ const devToolsUrl = 'ws://localhost:34437';
 export const defaultLogLevel: LogLevel.Severity = 'Debug';
 
 /**
- * A LoggingMessageSender
+ * A LoggingInterface
  *
  * @category Services
  */
@@ -190,7 +191,7 @@ export class Type extends Context.Service<
           ),
       };
     }),
-  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for DevTools backend'));
+  ).pipe(Layer.withSpan('Building LoggingInterface Layer for DevTools backend'));
 
   /** Builds an implementation that sends the messages to the DevToolsServer */
   static devToolsLive: Layer.Layer<Type> = Layer.provide(
@@ -199,11 +200,11 @@ export class Type extends Context.Service<
       DevToolsClient.layer,
       Layer.provide(Socket.layerWebSocket(devToolsUrl), Socket.layerWebSocketConstructorGlobal),
     ),
-  ).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for DevTools backend'));
+  ).pipe(Layer.withSpan('Building LoggingInterface live Layer for DevTools backend'));
 
   /** Builds an implementation that sends the messages to the console */
   static consoleLoggingLive: Layer.Layer<Type> = Type.liveFromLogger(Logger.defaultLogger).pipe(
-    Layer.withSpan('Building LoggingMessageSender live Layer for console backend'),
+    Layer.withSpan('Building LoggingInterface live Layer for console backend'),
   );
 
   /** Builds an implementation that sends the messages to a txt file */
@@ -214,10 +215,12 @@ export class Type extends Context.Service<
   > = Layer.unwrap(
     Effect.gen(function* () {
       const { txtLogFilePath, retryPolicy } = yield* Constants.Service;
+      const { replaceLogFile } = yield* ProgConfig.Service;
+
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
       const logger = yield* pipe(
         Logger.formatSimple,
-        Logger.toFile(txtLogFilePath),
+        Logger.toFile(txtLogFilePath, { flag: replaceLogFile ? 'w' : 'a' }),
         Effect.retry(retryPolicy),
         Effect.catchTag('PlatformError', (e) =>
           ExitError.make({
@@ -228,13 +231,13 @@ export class Type extends Context.Service<
       );
       return Type.liveFromLogger(logger);
     }),
-  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for txt file backend'));
+  ).pipe(Layer.withSpan('Building LoggingInterface Layer for txt file backend'));
 
   /** Builds an implementation that sends the messages to a txt file */
   static txtLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.txtLoggingLayer, [
     NodeFileSystem.layer,
     Constants.Service.live,
-  ]).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for txt file backend'));
+  ]).pipe(Layer.withSpan('Building LoggingInterface live Layer for txt file backend'));
 
   /**
    * Builds an implementation that sends the messages to a txt file, or reverts to console logging
@@ -243,18 +246,18 @@ export class Type extends Context.Service<
   static txtOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
     Type.txtLoggingLive,
     ExitError.moduleTag,
-    (c) =>
+    () =>
       Layer.unwrap(
         Effect.gen(function* () {
           yield* Effect.logWarning(
-            `LoggingMessageSender Layer failure. Falling back to console backend`,
+            `LoggingInterface Layer failure. Falling back to console backend`,
           );
           return Type.consoleLoggingLive;
         }),
       ),
   ).pipe(
     Layer.withSpan(
-      'Building LoggingMessageSender live Layer for txt file backend with console fallback',
+      'Building LoggingInterface live Layer for txt file backend with console fallback',
     ),
   );
 
@@ -266,10 +269,11 @@ export class Type extends Context.Service<
   > = Layer.unwrap(
     Effect.gen(function* () {
       const { jsonLogFilePath, retryPolicy } = yield* Constants.Service;
+      const { replaceLogFile } = yield* ProgConfig.Service;
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
       const logger = yield* pipe(
         Logger.formatJson,
-        Logger.toFile(jsonLogFilePath),
+        Logger.toFile(jsonLogFilePath, { flag: replaceLogFile ? 'w' : 'a' }),
         Effect.retry(retryPolicy),
         Effect.catchTag('PlatformError', (e) =>
           ExitError.make({
@@ -280,13 +284,13 @@ export class Type extends Context.Service<
       );
       return Type.liveFromLogger(logger);
     }),
-  ).pipe(Layer.withSpan('Building LoggingMessageSender Layer for JSON file backend'));
+  ).pipe(Layer.withSpan('Building LoggingInterface Layer for JSON file backend'));
 
   /** Builds an implementation that sends the messages to a json file */
   static jsonLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.jsonLoggingLayer, [
     NodeFileSystem.layer,
     Constants.Service.live,
-  ]).pipe(Layer.withSpan('Building LoggingMessageSender live Layer for JSON file backend'));
+  ]).pipe(Layer.withSpan('Building LoggingInterface live Layer for JSON file backend'));
 
   /**
    * Builds an implementation that sends the messages to a json file, or reverts to console logging
@@ -295,18 +299,18 @@ export class Type extends Context.Service<
   static jsonOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
     Type.jsonLoggingLive,
     ExitError.moduleTag,
-    (c) =>
+    () =>
       Layer.unwrap(
         Effect.gen(function* () {
           yield* Effect.logWarning(
-            `LoggingMessageSender Layer failure. Falling back to console backend`,
+            `LoggingInterface Layer failure. Falling back to console backend`,
           );
           return Type.consoleLoggingLive;
         }),
       ),
   ).pipe(
     Layer.withSpan(
-      'Building LoggingMessageSender live Layer for JSON file backend with console fallback',
+      'Building LoggingInterface live Layer for JSON file backend with console fallback',
     ),
   );
 }

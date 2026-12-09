@@ -5,7 +5,7 @@ import { Array, Cause, Console, Effect, Exit, HashSet, pipe, Runtime } from 'eff
 import { Url } from 'effect/http';
 
 import * as ExitError from './internal/errors/ExitError.js';
-import * as LoggerAndTracer from './internal/Logging/services/LoggerAndTracer.js';
+import * as LoggerAndTracer from './internal/Logging/services/LoggingHub.js';
 import * as CompiledSchemas from './internal/services/CompiledSchemas.js';
 import * as Db from './internal/services/Db.js';
 import * as DbMigration from './internal/services/DbMigration.js';
@@ -66,4 +66,3 @@ const runnable = Effect.gen(function* () {
   Effect.provide(ProgConfig.live),*/
 
 NodeRuntime.runMain(runnable, { teardown });
-Effect.withSpan;

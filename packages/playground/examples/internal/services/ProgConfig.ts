@@ -24,6 +24,7 @@ export type LoggingMode = Config.Success<typeof loggingMode>;
 export const Service = Config.all({
   /** Maximal number of `Fiber`'s allowed to run concurrently in one operation */
   maxConcurrencyNumber: Config.Finite('MAX_CONCURRENCY_NUMBER').pipe(Config.withDefault(10)),
+
   /**
    * Minimum log level, under which `Effect.log*` is a no-op. Use `None` to completely deactivate
    * logging
@@ -40,7 +41,12 @@ export const Service = Config.all({
    *   them.
    */
   loggingMode: loggingMode.pipe(Config.withDefault('DevTools')),
-
+  /**
+   * If true, the log file is replaced by a new one at program start. Otherwise, new logs are
+   * appended to the existing log file. A log file is created is non exists in both cases. Ignored
+   * when `loggingMode` is `ConsoleLogging` or `DevTools`.
+   */
+  replaceLogFile: Config.Boolean('REPLACE_LOG_FILE').pipe(Config.withDefault(true)),
   // Only if the program uses a `pg` database
   /** Host */
   dbHost: Config.String('DB_HOST').pipe(Config.withDefault('127.0.0.1')),
@@ -123,7 +129,8 @@ export const live = Layer.provide(layer, [NodeFileSystem.layer, Constants.Servic
 export const test = ConfigProvider.layer(
   ConfigProvider.fromUnknown({
     maxConcurrencyNumber: 10,
-    minLogLevel: 'Info',
-    activateTraces: false,
+    minLogLevel: 'Debug',
+    loggingMode: 'ConsoleLogging',
+    replaceLogFile: true,
   }),
 ).pipe(Layer.withSpan('Building configuration test Layer'));
