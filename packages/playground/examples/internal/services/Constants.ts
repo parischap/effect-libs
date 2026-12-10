@@ -2,8 +2,6 @@ import { NodePath } from '@effect/platform-node';
 import { Context, Effect, Layer, Path, pipe, Schedule } from 'effect';
 import { UserDirectories } from 'effect/persistence';
 
-import * as ExitError from '../errors/ExitError.js';
-
 /**
  * Module tag
  *
@@ -24,8 +22,8 @@ const retryPolicy: Effect.Retry.Options<unknown> = {
  *
  * @category Services
  */
-export class Service extends Context.Service<
-  Service,
+export class Type extends Context.Service<
+  Type,
   {
     /** Path to the compiled `Schema`'s, expressed relatively to the entry module */
     readonly compiledSchemasRelativePath: string;
@@ -51,28 +49,8 @@ export class Service extends Context.Service<
       const { config, state } = yield* UserDirectories.UserDirectories;
       const { join } = yield* Path.Path;
 
-      const configPath = yield* pipe(
-        progName,
-        config,
-        Effect.retry(retryPolicy),
-        Effect.catchTag('PlatformError', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: `Error while creating platform-specific config path for '${progName}'`,
-          }),
-        ),
-      );
-      const statePath = yield* pipe(
-        progName,
-        state,
-        Effect.retry(retryPolicy),
-        Effect.catchTag('PlatformError', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: `Error while creating platform-specific state path for '${progName}'`,
-          }),
-        ),
-      );
+      const configPath = yield* pipe(progName, config, Effect.retry(retryPolicy));
+      const statePath = yield* pipe(progName, state, Effect.retry(retryPolicy));
 
       return {
         compiledSchemasRelativePath: './schema-aot.js',

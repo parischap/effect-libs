@@ -175,7 +175,7 @@ export class Type extends Context.Service<
         }),
       });
     }),
-  ).pipe(Layer.withSpan("Building LoggingDaemon Layer's"));
+  ).pipe(Layer.withSpan('Building LoggingDaemon Layer'));
 
   /** Live implementation of the service */
   static live = Layer.provide(Type.layer, [LoggingQueue.Type.live, LoggingInterface.Layers.layer]);

@@ -12,7 +12,7 @@ import * as ProgConfig from './ProgConfig.js';
 export const live = PgClient.layerFrom(
   Effect.gen(function* () {
     const { dbHost, dbPort, dbName, dbUser, dbUserPassword, dbMaxConnections } =
-      yield* ProgConfig.Service;
+      yield* ProgConfig.Type;
     return yield* PgClient.make({
       host: dbHost,
       port: dbPort,
@@ -35,7 +35,7 @@ export const live = PgClient.layerFrom(
  */
 export const liveOneConnection = PgClient.layerFrom(
   Effect.gen(function* () {
-    const { dbHost, dbPort, dbName, dbUser, dbUserPassword } = yield* ProgConfig.Service;
+    const { dbHost, dbPort, dbName, dbUser, dbUserPassword } = yield* ProgConfig.Type;
     return yield* PgClient.makeClient({
       host: dbHost,
       port: dbPort,
@@ -49,7 +49,7 @@ export const liveOneConnection = PgClient.layerFrom(
 export const liveMigration = PgClient.layerFrom(
   Effect.gen(function* () {
     const { dbHost, dbPort, dbName, dbMigrationUser, dbMigrationUserPassword } =
-      yield* ProgConfig.Service;
+      yield* ProgConfig.Type;
     return yield* PgClient.makeClient({
       host: dbHost,
       port: dbPort,

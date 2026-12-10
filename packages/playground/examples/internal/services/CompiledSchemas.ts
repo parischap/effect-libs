@@ -2,7 +2,6 @@ import { NodePath } from '@effect/platform-node';
 import { Effect, pipe, Path, Layer } from 'effect';
 import { Url } from 'effect/http';
 
-import * as ExitError from '../errors/ExitError.js';
 import * as Constants from './Constants.js';
 
 /**
@@ -15,39 +14,21 @@ export const layer = (entryModuleUrl: URL) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const { fromFileUrl, join, relative } = yield* Path.Path;
-      const { compiledSchemasRelativePath } = yield* Constants.Service;
+      const { compiledSchemasRelativePath } = yield* Constants.Type;
       const entryModulePath = yield* pipe(
         entryModuleUrl,
-        fromFileUrl,
-        Effect.catchTag('BadArgument', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: "Error while converting 'entryModuleUrl' to path",
-          }),
-        ),
+        fromFileUrl
       );
 
       const currentModuleUrl = yield* pipe(
         import.meta.url,
         Url.fromString,
         Effect.fromResult,
-        Effect.catchTag('IllegalArgumentError', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: `Error while creating URL from '${import.meta.url}'`,
-          }),
-        ),
       );
 
       const currentModulePath = yield* pipe(
         currentModuleUrl,
         fromFileUrl,
-        Effect.catchTag('BadArgument', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: "Error while converting 'currentModuleUrl' to path",
-          }),
-        ),
       );
 
       const compiledSchemasAbsolutePath = join(entryModulePath, compiledSchemasRelativePath);
@@ -80,6 +61,6 @@ export const layer = (entryModuleUrl: URL) =>
   ).pipe(Layer.withSpan('Building schema compilation Layer'));
 
 export const live = (entryModuleUrl: URL) =>
-  Layer.provide(layer(entryModuleUrl), [NodePath.layer, Constants.Service.live]).pipe(
+  Layer.provide(layer(entryModuleUrl), [NodePath.layer, Constants.Type.live]).pipe(
     Layer.withSpan('Building schema compilation live Layer'),
   );

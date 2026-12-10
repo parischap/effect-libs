@@ -8,13 +8,13 @@
  *   - The default `Logger` is removed, the default `tracerLogger` and `Tracer` are replaced so that
  *     logs and traces are sent to a `LoggingQueue`.
  *   - A daemon service is started but it does nothing until its `start` method is called.
+ * - After calling the daemon service `start` method with the logging parameters (usually just after
+ *   obtaining the program configuration that contains them), the daemon service connects to the
+ *   chosen logging backend (or creates it), and starts sending the messages in the `LoggingQueue`
+ *   to that backend.
  *
- * - After reading the configuration file that sets 
- * That buffers logs and traces until its `start` method is called. It then sends them to the chosen
- * backend (allows starting logging and tracing before the configuration file is read). The start
- * method allows choosing the backend (`loggingMode`) and the minimal log level (`minLogLevel`). If
- * the program fails before `start` is called, everything that has been buffered is logged to the
- * console at level `All` when the Layer is released.
+ * If the program fails before `start` is called, all queued messages are logged to the console at
+ * level `All` when the Layer is released.
  *
  * Available `loggingMode`'s:
  *

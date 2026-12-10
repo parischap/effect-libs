@@ -4,7 +4,7 @@
  */
 
 import { NodeFileSystem } from '@effect/platform-node';
-import type { FileSystem } from 'effect';
+import type { Config, FileSystem, PlatformError } from 'effect';
 import {
   LogLevel,
   Cause,
@@ -28,7 +28,6 @@ import { MFunction, MString } from '@parischap/effect-lib';
 
 import type * as LoggingContext from '../models/LoggingContext.js';
 
-import * as ExitError from '../../errors/ExitError.js';
 import * as Constants from '../../services/Constants.js';
 import * as ProgConfig from '../../services/ProgConfig.js';
 import * as LoggingSpan from '../models/LoggingSpan.js';
@@ -210,43 +209,38 @@ export class Type extends Context.Service<
   /** Builds an implementation that sends the messages to a txt file */
   static txtLoggingLayer: Layer.Layer<
     Type,
-    ExitError.Type,
-    FileSystem.FileSystem | Constants.Service
+    PlatformError.PlatformError,
+    FileSystem.FileSystem | Constants.Type | ProgConfig.Type
   > = Layer.unwrap(
     Effect.gen(function* () {
-      const { txtLogFilePath, retryPolicy } = yield* Constants.Service;
-      const { replaceLogFile } = yield* ProgConfig.Service;
+      const { txtLogFilePath, retryPolicy } = yield* Constants.Type;
+      const { replaceLogFile } = yield* ProgConfig.Type;
 
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
       const logger = yield* pipe(
         Logger.formatSimple,
         Logger.toFile(txtLogFilePath, { flag: replaceLogFile ? 'w' : 'a' }),
         Effect.retry(retryPolicy),
-        Effect.catchTag('PlatformError', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: `Error while opening log file '${txtLogFilePath}'`,
-          }),
-        ),
       );
       return Type.liveFromLogger(logger);
     }),
   ).pipe(Layer.withSpan('Building LoggingInterface Layer for txt file backend'));
 
   /** Builds an implementation that sends the messages to a txt file */
-  static txtLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.txtLoggingLayer, [
-    NodeFileSystem.layer,
-    Constants.Service.live,
-  ]).pipe(Layer.withSpan('Building LoggingInterface live Layer for txt file backend'));
+  static txtLoggingLive: Layer.Layer<Type, Config.ConfigError | PlatformError.PlatformError> =
+    Type.txtLoggingLayer.pipe(
+      Layer.provide([NodeFileSystem.layer, Constants.Type.live, ProgConfig.Type.live]),
+      Layer.withSpan('Building LoggingInterface live Layer for txt file backend'),
+    );
 
   /**
    * Builds an implementation that sends the messages to a txt file, or reverts to console logging
-   * if the file can't be opened
+   * if the file can't be opened. If the file can't be opened, the program is probably very
+   * unstable. But it's important to get the logs all the same to try and understand what is
+   * happening
    */
-  static txtOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
-    Type.txtLoggingLive,
-    ExitError.moduleTag,
-    () =>
+  static txtOrConsoleLoggingLive: Layer.Layer<Type> = Type.txtLoggingLive.pipe(
+    Layer.catch(() =>
       Layer.unwrap(
         Effect.gen(function* () {
           yield* Effect.logWarning(
@@ -255,7 +249,7 @@ export class Type extends Context.Service<
           return Type.consoleLoggingLive;
         }),
       ),
-  ).pipe(
+    ),
     Layer.withSpan(
       'Building LoggingInterface live Layer for txt file backend with console fallback',
     ),
@@ -264,42 +258,37 @@ export class Type extends Context.Service<
   /** Builds an implementation that sends the messages to a json file */
   static jsonLoggingLayer: Layer.Layer<
     Type,
-    ExitError.Type,
-    FileSystem.FileSystem | Constants.Service
+    PlatformError.PlatformError,
+    FileSystem.FileSystem | Constants.Type | ProgConfig.Type
   > = Layer.unwrap(
     Effect.gen(function* () {
-      const { jsonLogFilePath, retryPolicy } = yield* Constants.Service;
-      const { replaceLogFile } = yield* ProgConfig.Service;
+      const { jsonLogFilePath, retryPolicy } = yield* Constants.Type;
+      const { replaceLogFile } = yield* ProgConfig.Type;
       // The Scope required by `Logger.toFile` is provided by `Layer.unwrap`. The batch is emptied when the `Layer` is disposed of.
       const logger = yield* pipe(
         Logger.formatJson,
         Logger.toFile(jsonLogFilePath, { flag: replaceLogFile ? 'w' : 'a' }),
         Effect.retry(retryPolicy),
-        Effect.catchTag('PlatformError', (e) =>
-          ExitError.make({
-            originalError: e,
-            message: `Error while opening log file '${jsonLogFilePath}'`,
-          }),
-        ),
       );
       return Type.liveFromLogger(logger);
     }),
   ).pipe(Layer.withSpan('Building LoggingInterface Layer for JSON file backend'));
 
   /** Builds an implementation that sends the messages to a json file */
-  static jsonLoggingLive: Layer.Layer<Type, ExitError.Type> = Layer.provide(Type.jsonLoggingLayer, [
-    NodeFileSystem.layer,
-    Constants.Service.live,
-  ]).pipe(Layer.withSpan('Building LoggingInterface live Layer for JSON file backend'));
+  static jsonLoggingLive: Layer.Layer<Type, Config.ConfigError | PlatformError.PlatformError> =
+    Type.jsonLoggingLayer.pipe(
+      Layer.provide([NodeFileSystem.layer, Constants.Type.live, ProgConfig.Type.live]),
+      Layer.withSpan('Building LoggingInterface live Layer for JSON file backend'),
+    );
 
   /**
    * Builds an implementation that sends the messages to a json file, or reverts to console logging
-   * if the file can't be opened
+   * if the file can't be opened. If the file can't be opened, the program is probably very
+   * unstable. But it's important to get the logs all the same to try and understand what is
+   * happening
    */
-  static jsonOrConsoleLoggingLive: Layer.Layer<Type> = Layer.catchTag(
-    Type.jsonLoggingLive,
-    ExitError.moduleTag,
-    () =>
+  static jsonOrConsoleLoggingLive: Layer.Layer<Type> = Type.jsonLoggingLive.pipe(
+    Layer.catch(() =>
       Layer.unwrap(
         Effect.gen(function* () {
           yield* Effect.logWarning(
@@ -308,7 +297,7 @@ export class Type extends Context.Service<
           return Type.consoleLoggingLive;
         }),
       ),
-  ).pipe(
+    ),
     Layer.withSpan(
       'Building LoggingInterface live Layer for JSON file backend with console fallback',
     ),
@@ -326,6 +315,6 @@ export class Layers extends LayerMap.Service<Layers>()(`${moduleTag}Layers`, {
     ConsoleLogging: Type.consoleLoggingLive,
     TxtLogging: Type.txtOrConsoleLoggingLive,
     JsonLogging: Type.jsonOrConsoleLoggingLive,
-  },
+  } satisfies Record<ProgConfig.LoggingMode, Layer.Layer<Type>>,
   idleTimeToLive: Duration.infinity,
 }) {}

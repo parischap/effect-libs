@@ -1,9 +1,16 @@
 import { NodeFileSystem } from '@effect/platform-node';
-import { Config, ConfigProvider, Effect, FileSystem, Layer, Redacted } from 'effect';
+import { Config, ConfigProvider, Context, Effect, FileSystem, Layer, pipe, Redacted } from 'effect';
 
-import * as ExitError from '../errors/ExitError.js';
 import * as Constants from './Constants.js';
 
+/**
+ * Module tag
+ *
+ * @category Module markers
+ */
+export const moduleTag = '@parischap/my-app/internal/services/ProgConfig/';
+
+/** Available logging modes */
 const loggingMode = Config.Literals(
   ['ConsoleLogging', 'TxtLogging', 'JsonLogging', 'DevTools'],
   'LOGGING_MODE',
@@ -16,12 +23,8 @@ const loggingMode = Config.Literals(
  */
 export type LoggingMode = Config.Success<typeof loggingMode>;
 
-/**
- * Configuration service
- *
- * @category Services
- */
-export const Service = Config.all({
+/** Description of the program configuration */
+const ProgConfig = Config.all({
   /** Maximal number of `Fiber`'s allowed to run concurrently in one operation */
   maxConcurrencyNumber: Config.Finite('MAX_CONCURRENCY_NUMBER').pipe(Config.withDefault(10)),
 
@@ -78,59 +81,56 @@ export const Service = Config.all({
 });
 
 /**
- * Configuration layer
+ * The shape of the program configuration
  *
- * @category Layers
+ * @category Models
  */
-export const layer = ConfigProvider.layer(
-  Effect.gen(function* () {
-    const { readFileString } = yield* FileSystem.FileSystem;
-    const { settingsPath, retryPolicy } = yield* Constants.Service;
-
-    /**
-     * Read config from a `settings.env` file. If there is no such file, e.g. in dev, default values
-     * are used (so always define some for values used in the dev environment)
-     */
-    const settings = yield* readFileString(settingsPath, 'utf8').pipe(
-      Effect.catchReason('PlatformError', 'NotFound', () =>
-        Effect.gen(function* () {
-          yield* Effect.log(`'${settingsPath}' not found: using default configuration`);
-          return '';
-        }),
-      ),
-      Effect.retry(retryPolicy),
-      Effect.catchTag('PlatformError', (e) =>
-        ExitError.make({
-          originalError: e,
-          message: `Error while reading configuration file '${settingsPath}'`,
-        }),
-      ),
-    );
-    return ConfigProvider.fromDotEnvContents(settings);
-  }),
-).pipe(Layer.withSpan('Building configuration Layer'));
+export type Shape = Config.Success<typeof ProgConfig>;
 
 /**
- * Runnable configuration layer
+ * The ProgConfig service
  *
- * @category Layers
+ * @category Services
  */
-export const live = Layer.provide(layer, [NodeFileSystem.layer, Constants.Service.live]).pipe(
-  Layer.withSpan('Building configuration live Layer'),
-);
+export class Type extends Context.Service<Type, Shape>()(moduleTag) {
+  /** ProgConfig `Layer` */
+  static layer = Layer.effect(
+    Type,
+    Effect.gen(function* () {
+      const { readFileString } = yield* FileSystem.FileSystem;
+      const { settingsPath, retryPolicy } = yield* Constants.Type;
 
-// Databases are not accessed in test env: all requests return fixed values => Db configuration needs not be mocked
-/**
- * Test configuration layer. These values must not change so tests always happen in the same
- * environment
- *
- * @category Layers
- */
-export const test = ConfigProvider.layer(
-  ConfigProvider.fromUnknown({
+      /**
+       * Read config from a `settings.env` file. If there is no such file, e.g. in dev, default
+       * values are used (so always define some for values used in the dev environment)
+       */
+      const settings = yield* readFileString(settingsPath, 'utf8').pipe(
+        Effect.catchReason('PlatformError', 'NotFound', () =>
+          Effect.gen(function* () {
+            yield* Effect.log(`'${settingsPath}' not found: using default configuration`);
+            return '';
+          }),
+        ),
+        Effect.retry(retryPolicy),
+      );
+      return yield* pipe(settings, ConfigProvider.fromDotEnvContents, ProgConfig.parse);
+    }),
+  ).pipe(Layer.withSpan('Building configuration Layer'));
+
+  /** ProgConfig live `Layer` */
+  static live = Layer.provide(Type.layer, [NodeFileSystem.layer, Constants.Type.live]).pipe(
+    Layer.withSpan('Building configuration live Layer'),
+  );
+
+  /**
+   * Test configuration layer. These values must not change so tests always happen in the same
+   * environment. Databases are not accessed in test env: all requests return fixed values => Db
+   * configuration needs not be mocked
+   */
+  static test = Layer.succeed(Type, {
     maxConcurrencyNumber: 10,
     minLogLevel: 'Debug',
     loggingMode: 'ConsoleLogging',
     replaceLogFile: true,
-  }),
-).pipe(Layer.withSpan('Building configuration test Layer'));
+  }).pipe(Layer.withSpan('Building configuration test Layer'));
+}
