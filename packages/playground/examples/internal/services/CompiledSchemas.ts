@@ -14,7 +14,7 @@ export const layer = (entryModuleUrl: URL) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const { fromFileUrl, join, relative } = yield* Path.Path;
-      const { compiledSchemasRelativePath } = yield* Constants.Type;
+      const { compiledSchemasRelativePath } = yield* Constants.Constants;
       const entryModulePath = yield* pipe(
         entryModuleUrl,
         fromFileUrl
@@ -61,6 +61,6 @@ export const layer = (entryModuleUrl: URL) =>
   ).pipe(Layer.withSpan('Building schema compilation Layer'));
 
 export const live = (entryModuleUrl: URL) =>
-  Layer.provide(layer(entryModuleUrl), [NodePath.layer, Constants.Type.live]).pipe(
+  Layer.provide(layer(entryModuleUrl), [NodePath.layer, Constants.Constants.live]).pipe(
     Layer.withSpan('Building schema compilation live Layer'),
   );

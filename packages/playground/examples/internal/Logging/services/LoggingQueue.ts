@@ -9,7 +9,7 @@ import { Context, Layer, Queue, Effect, Stream } from 'effect';
 import type * as LoggingSpan from '../models/LoggingSpan.js';
 import type * as LoggingSpanEvent from '../models/LoggingSpanEvent.js';
 
-export type LoggingMessage = LoggingSpan.Type | LoggingSpanEvent.Type;
+export type LoggingMessage = LoggingSpan.LoggingSpan | LoggingSpanEvent.LoggingSpanEvent;
 
 /**
  * Module tag
@@ -23,8 +23,8 @@ export const moduleTag = '@parischap/my-app/internal/Logging/services/LoggingQue
  *
  * @category Services
  */
-export class Type extends Context.Service<
-  Type,
+export class LoggingQueue extends Context.Service<
+  LoggingQueue,
   {
     /** Adds a message to the logging Queue */
     readonly addToLoggingQueueUnsafe: (message: LoggingMessage) => void;
@@ -35,7 +35,7 @@ export class Type extends Context.Service<
   }
 >()(moduleTag) {
   static live = Layer.effect(
-    Type,
+    LoggingQueue,
     Effect.gen(function* () {
       // Queue used to buffer logs and traces
       const loggingQueue = yield* Queue.unbounded<LoggingMessage, Cause.Done>();

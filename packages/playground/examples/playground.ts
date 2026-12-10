@@ -4,9 +4,9 @@ import { NodeRuntime } from '@effect/platform-node';
 import { Array, Cause, Console, Effect, Exit, HashSet, pipe, Runtime } from 'effect';
 import { Url } from 'effect/http';
 
-import * as LoggingHub from './internal/Logging/services/LoggingHub.js';
-import * as CompiledSchemas from './internal/services/CompiledSchemas.js';
-import * as ProgConfig from './internal/services/ProgConfig.js';
+import * as InternalLoggingHub from './internal/Logging/services/LoggingHub.js';
+import * as InternalCompiledSchemas from './internal/services/CompiledSchemas.js';
+import * as InternalProgConfig from './internal/services/ProgConfig.js';
 
 // Log uncaught exceptions. Note that, with a listener, Node.js no longer exits on an uncaught exception
 process.on('uncaughtException', (error, origin) => {
@@ -44,8 +44,8 @@ const runnable = Effect.gen(function* () {
     // Creates a Tracer.Span that englobes the whole program
     Effect.withSpan('Main'),
     //Effect.provide([Db.live, DbMigration.live]),
-    Effect.provide([ProgConfig.Type.live, CompiledSchemas.live(entryUrl)]),
-    Effect.provide(LoggingHub.live),
+    Effect.provide([InternalProgConfig.ProgConfig.live, InternalCompiledSchemas.live(entryUrl)]),
+    Effect.provide(InternalLoggingHub.live),
   );
 });
 

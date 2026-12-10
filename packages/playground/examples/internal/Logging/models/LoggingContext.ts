@@ -11,7 +11,7 @@ type TypeId = typeof TypeId;
  *
  * @category Models
  */
-export class Type extends MData.Class {
+export class LoggingContext extends MData.Class {
   /** The Fiber in which the logging occured */
   readonly fiber: Fiber.Fiber<unknown, unknown>;
   /** The LogLevel at which the logging was sent */
@@ -20,7 +20,7 @@ export class Type extends MData.Class {
   readonly cause: Cause.Cause<unknown>;
 
   /** Class constructor */
-  constructor(params: MTypes.Data<Type>) {
+  constructor(params: MTypes.Data<LoggingContext>) {
     super();
     // Initialize fields
     this.fiber = params.fiber;

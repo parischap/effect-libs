@@ -52,8 +52,8 @@ export const moduleTag = '@parischap/my-app/internal/Logging/services/LoggingDae
  *
  * @category Services
  */
-export class Type extends Context.Service<
-  Type,
+export class LoggingDaemon extends Context.Service<
+  LoggingDaemon,
   {
     /** Starts sending logs and traces to the backend */
     readonly start: ({
@@ -74,7 +74,7 @@ export class Type extends Context.Service<
         readonly minLogLevel: LogLevel.LogLevel;
       }>();
 
-      const defaultLoggingContext = new LoggingContext.Type({
+      const defaultLoggingContext = new LoggingContext.LoggingContext({
         fiber: yield* Effect.fiber,
         logLevel: 'Warn',
         cause: Cause.empty,
@@ -89,9 +89,9 @@ export class Type extends Context.Service<
           yield* Effect.log(`Using '${loggingMode}' mode with minimum log level '${minLogLevel}'`);
 
           return yield* Effect.gen(function* () {
-            const { loggingMessageStream } = yield* LoggingQueue.Type;
+            const { loggingMessageStream } = yield* LoggingQueue.LoggingQueue;
 
-            const { sendSpan, sendSpanEvent } = yield* LoggingInterface.Type;
+            const { sendSpan, sendSpanEvent } = yield* LoggingInterface.LoggingInterface;
             // Traces must always be sent if minLogLevel !== 'None', otherwise we may send a `SpanEvent` and not send its containing `Span`
             const conditionalSendSpan = minLogLevel === 'None' ? () => {} : sendSpan;
 
@@ -130,7 +130,7 @@ export class Type extends Context.Service<
       yield* Effect.addFinalizer(() =>
         Effect.gen(function* () {
           // End the `loggingQueue` so it will not accept new messages
-          const { closeLoggingQueue } = yield* LoggingQueue.Type;
+          const { closeLoggingQueue } = yield* LoggingQueue.LoggingQueue;
           yield* closeLoggingQueue;
 
           // In case the `start` method is never called (error in the program before configuration is read), free the logging `Fiber` now and log everything to the console. If it has already been freed, this is a no op
@@ -143,7 +143,7 @@ export class Type extends Context.Service<
         }).pipe(Effect.withSpan('Closing and draining logging Queue')),
       );
 
-      return Layer.succeed(Type, {
+      return Layer.succeed(LoggingDaemon, {
         start: Effect.fn(`${moduleTag}start`)(function* ({
           minLogLevel,
           loggingMode,
@@ -178,5 +178,8 @@ export class Type extends Context.Service<
   ).pipe(Layer.withSpan('Building LoggingDaemon Layer'));
 
   /** Live implementation of the service */
-  static live = Layer.provide(Type.layer, [LoggingQueue.Type.live, LoggingInterface.Layers.layer]);
+  static live = Layer.provide(LoggingDaemon.layer, [
+    LoggingQueue.LoggingQueue.live,
+    LoggingInterface.Layers.layer,
+  ]);
 }

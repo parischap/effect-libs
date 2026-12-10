@@ -25,7 +25,7 @@ import * as LoggingQueue from './LoggingQueue.js';
  */
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const { addToLoggingQueueUnsafe } = yield* LoggingQueue.Type;
+    const { addToLoggingQueueUnsafe } = yield* LoggingQueue.LoggingQueue;
 
     const devToolsTracer = yield* DevToolsClient.makeTracer.pipe(
       Effect.provideService(DevToolsClient.DevToolsClient, {
@@ -56,4 +56,4 @@ export const layer = Layer.unwrap(
  *
  * @category Layers
  */
-export const live = Layer.provide(layer, LoggingQueue.Type.live);
+export const live = Layer.provide(layer, LoggingQueue.LoggingQueue.live);

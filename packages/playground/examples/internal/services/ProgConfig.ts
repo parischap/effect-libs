@@ -24,7 +24,7 @@ const loggingMode = Config.Literals(
 export type LoggingMode = Config.Success<typeof loggingMode>;
 
 /** Description of the program configuration */
-const ProgConfig = Config.all({
+const progConfig = Config.all({
   /** Maximal number of `Fiber`'s allowed to run concurrently in one operation */
   maxConcurrencyNumber: Config.Finite('MAX_CONCURRENCY_NUMBER').pipe(Config.withDefault(10)),
 
@@ -85,20 +85,20 @@ const ProgConfig = Config.all({
  *
  * @category Models
  */
-export type Shape = Config.Success<typeof ProgConfig>;
+export type Shape = Config.Success<typeof progConfig>;
 
 /**
  * The ProgConfig service
  *
  * @category Services
  */
-export class Type extends Context.Service<Type, Shape>()(moduleTag) {
+export class ProgConfig extends Context.Service<ProgConfig, Shape>()(moduleTag) {
   /** ProgConfig `Layer` */
   static layer = Layer.effect(
-    Type,
+    ProgConfig,
     Effect.gen(function* () {
       const { readFileString } = yield* FileSystem.FileSystem;
-      const { settingsPath, retryPolicy } = yield* Constants.Type;
+      const { settingsPath, retryPolicy } = yield* Constants.Constants;
 
       /**
        * Read config from a `settings.env` file. If there is no such file, e.g. in dev, default
@@ -113,12 +113,12 @@ export class Type extends Context.Service<Type, Shape>()(moduleTag) {
         ),
         Effect.retry(retryPolicy),
       );
-      return yield* pipe(settings, ConfigProvider.fromDotEnvContents, ProgConfig.parse);
+      return yield* pipe(settings, ConfigProvider.fromDotEnvContents, progConfig.parse);
     }),
   ).pipe(Layer.withSpan('Building configuration Layer'));
 
   /** ProgConfig live `Layer` */
-  static live = Layer.provide(Type.layer, [NodeFileSystem.layer, Constants.Type.live]).pipe(
+  static live = Layer.provide(ProgConfig.layer, [NodeFileSystem.layer, Constants.Constants.live]).pipe(
     Layer.withSpan('Building configuration live Layer'),
   );
 
@@ -127,7 +127,7 @@ export class Type extends Context.Service<Type, Shape>()(moduleTag) {
    * environment. Databases are not accessed in test env: all requests return fixed values => Db
    * configuration needs not be mocked
    */
-  static test = Layer.succeed(Type, {
+  static test = Layer.succeed(ProgConfig, {
     maxConcurrencyNumber: 10,
     minLogLevel: 'Debug',
     loggingMode: 'ConsoleLogging',

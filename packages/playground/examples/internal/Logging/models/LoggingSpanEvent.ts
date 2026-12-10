@@ -26,21 +26,23 @@ const startsWithEffectKey = String.startsWith('effect.');
  *
  * @category Models
  */
-export type Type = DevToolsSchema.SpanEvent;
+export type LoggingSpanEvent = DevToolsSchema.SpanEvent;
 
 /**
  * Type-guard
  *
  * @category Guards
  */
-export const has: (u: unknown) => u is Type = Schema.is(DevToolsSchema.SpanEvent);
+export const has: (u: unknown) => u is LoggingSpanEvent = Schema.is(DevToolsSchema.SpanEvent);
 
 /**
  * Returns the attributes of `self`
  *
  * @category Destructors
  */
-export const toOptionalAttributes = (self: Type): Option.Option<Record<string, unknown>> =>
+export const toOptionalAttributes = (
+  self: LoggingSpanEvent,
+): Option.Option<Record<string, unknown>> =>
   pipe(self, Struct.get('attributes'), Option.fromUndefinedOr);
 
 /**
@@ -48,12 +50,16 @@ export const toOptionalAttributes = (self: Type): Option.Option<Record<string, u
  *
  * @category Destructors
  */
-export const toLoggingContext = (self: Type): Option.Option<LoggingContext.Type> =>
+export const toLoggingContext = (
+  self: LoggingSpanEvent,
+): Option.Option<LoggingContext.LoggingContext> =>
   pipe(
     self,
     toOptionalAttributes,
     Option.flatMap(Record.get(loggingContextKey)),
-    Option.filter((u): u is LoggingContext.Type => u instanceof LoggingContext.Type),
+    Option.filter(
+      (u): u is LoggingContext.LoggingContext => u instanceof LoggingContext.LoggingContext,
+    ),
   );
 
 /**
@@ -61,7 +67,7 @@ export const toLoggingContext = (self: Type): Option.Option<LoggingContext.Type>
  *
  * @category Destructors
  */
-export const toAnnotations = (self: Type): Record<string, unknown> =>
+export const toAnnotations = (self: LoggingSpanEvent): Record<string, unknown> =>
   pipe(
     self,
     toOptionalAttributes,
@@ -77,7 +83,7 @@ export const toAnnotations = (self: Type): Record<string, unknown> =>
  */
 export const toWarning =
   (f: (name: string) => string) =>
-  (self: Type): Type => ({
+  (self: LoggingSpanEvent): LoggingSpanEvent => ({
     ...self,
     name: f(self.name),
     attributes: { ...self.attributes, 'effect.logLevel': 'WARN' },
@@ -88,7 +94,7 @@ export const toWarning =
  *
  * @category Combinators
  */
-export const clean = (self: Type): Type => {
+export const clean = (self: LoggingSpanEvent): LoggingSpanEvent => {
   const { attributes, ...withoutAttributes } = self;
   if (attributes === undefined) return self;
   return {
@@ -103,4 +109,4 @@ export const clean = (self: Type): Type => {
  * @category Destructors
  */
 
-export const toNanoTimestamp: (self: Type) => bigint = Struct.get('startTime');
+export const toNanoTimestamp: (self: LoggingSpanEvent) => bigint = Struct.get('startTime');

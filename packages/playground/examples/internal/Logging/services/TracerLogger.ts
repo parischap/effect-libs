@@ -29,7 +29,7 @@ export const live = Logger.layer([
     fiber.setContext(
       Context.add(context, currentLogAnnotations, {
         ...Context.get(context, currentLogAnnotations),
-        [LoggingSpanEvent.loggingContextKey]: new LoggingContext.Type({
+        [LoggingSpanEvent.loggingContextKey]: new LoggingContext.LoggingContext({
           fiber,
           logLevel,
           cause,

@@ -64,7 +64,7 @@ export const layer = Layer.mergeAll(
     ),
   ).pipe(Layer.withSpan('Setting initial logging and tracing parameters')),
   // Start the logging daemon, provide the start method
-  LoggingDaemon.Type.live,
+  LoggingDaemon.LoggingDaemon.live,
 ).pipe(Layer.withSpan('Building logging hub Layer'));
 
 /**

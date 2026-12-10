@@ -21,7 +21,7 @@ export const fiberKey = `${moduleTag}FiberKey`;
  *
  * @category Models
  */
-export type Type = DevToolsSchema.Span;
+export type LoggingSpan = DevToolsSchema.Span;
 
 /** Returns true if a string starts with `effect.` */
 const startsWithEffectKey = String.startsWith('effect.');
@@ -31,14 +31,14 @@ const startsWithEffectKey = String.startsWith('effect.');
  *
  * @category Guards
  */
-export const has: (u: unknown) => u is Type = Schema.is(DevToolsSchema.Span);
+export const has: (u: unknown) => u is LoggingSpan = Schema.is(DevToolsSchema.Span);
 
 /**
  * Returns the content of the `fiberKey` attribute key of `self`
  *
  * @category Destructors
  */
-export const toFiber = (self: Type): Option.Option<Fiber.Fiber<unknown, unknown>> =>
+export const toFiber = (self: LoggingSpan): Option.Option<Fiber.Fiber<unknown, unknown>> =>
   Option.liftPredicate(self.attributes.get(fiberKey), Fiber.isFiber);
 
 /**
@@ -46,7 +46,7 @@ export const toFiber = (self: Type): Option.Option<Fiber.Fiber<unknown, unknown>
  *
  * @category Destructors
  */
-export const toAnnotations = (self: Type): Record<string, unknown> =>
+export const toAnnotations = (self: LoggingSpan): Record<string, unknown> =>
   pipe(
     self.attributes.entries(),
     Array.filter(([key]) => !startsWithEffectKey(key) && key !== fiberKey),
@@ -58,7 +58,7 @@ export const toAnnotations = (self: Type): Record<string, unknown> =>
  *
  * @category Combinators
  */
-export const clean = (self: Type): Type => {
+export const clean = (self: LoggingSpan): LoggingSpan => {
   const { attributes, ...withoutAttributes } = self;
   return {
     ...withoutAttributes,
@@ -77,7 +77,7 @@ export const clean = (self: Type): Type => {
  *
  * @category Destructors
  */
-export const toLoggingMessage = (self: Type): string => {
+export const toLoggingMessage = (self: LoggingSpan): string => {
   const spanStatus = self.status;
   return `${self.name}/${spanStatus._tag === 'Started' ? 'Start' : 'End'}`;
 };
@@ -88,7 +88,7 @@ export const toLoggingMessage = (self: Type): string => {
  * @category Destructors
  */
 
-export const toNanoTimestamp = (self: Type): bigint => {
+export const toNanoTimestamp = (self: LoggingSpan): bigint => {
   const spanStatus = self.status;
   return spanStatus._tag === 'Started' ? spanStatus.startTime : spanStatus.endTime;
 };

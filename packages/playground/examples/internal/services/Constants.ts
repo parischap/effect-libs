@@ -22,8 +22,8 @@ const retryPolicy: Effect.Retry.Options<unknown> = {
  *
  * @category Services
  */
-export class Type extends Context.Service<
-  Type,
+export class Constants extends Context.Service<
+  Constants,
   {
     /** Path to the compiled `Schema`'s, expressed relatively to the entry module */
     readonly compiledSchemasRelativePath: string;
