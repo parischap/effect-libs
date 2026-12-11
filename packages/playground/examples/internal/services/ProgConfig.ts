@@ -24,7 +24,7 @@ const loggingMode = Config.Literals(
 export type LoggingMode = Config.Success<typeof loggingMode>;
 
 /** Description of the program configuration */
-const progConfig = Config.all({
+const configDescription = Config.all({
   /** Maximal number of `Fiber`'s allowed to run concurrently in one operation */
   maxConcurrencyNumber: Config.Finite('MAX_CONCURRENCY_NUMBER').pipe(Config.withDefault(10)),
 
@@ -50,6 +50,7 @@ const progConfig = Config.all({
    * when `loggingMode` is `ConsoleLogging` or `DevTools`.
    */
   replaceLogFile: Config.Boolean('REPLACE_LOG_FILE').pipe(Config.withDefault(true)),
+
   // Only if the program uses a `pg` database
   /** Host */
   dbHost: Config.String('DB_HOST').pipe(Config.withDefault('127.0.0.1')),
@@ -85,7 +86,7 @@ const progConfig = Config.all({
  *
  * @category Models
  */
-export type Shape = Config.Success<typeof progConfig>;
+export type Shape = Config.Success<typeof configDescription>;
 
 /**
  * The ProgConfig service
@@ -113,14 +114,15 @@ export class ProgConfig extends Context.Service<ProgConfig, Shape>()(moduleTag) 
         ),
         Effect.retry(retryPolicy),
       );
-      return yield* pipe(settings, ConfigProvider.fromDotEnvContents, progConfig.parse);
+      return yield* pipe(settings, ConfigProvider.fromDotEnvContents, configDescription.parse);
     }),
   ).pipe(Layer.withSpan('Building configuration Layer'));
 
   /** ProgConfig live `Layer` */
-  static live = Layer.provide(ProgConfig.layer, [NodeFileSystem.layer, Constants.Constants.live]).pipe(
-    Layer.withSpan('Building configuration live Layer'),
-  );
+  static live = Layer.provide(ProgConfig.layer, [
+    NodeFileSystem.layer,
+    Constants.Constants.live,
+  ]).pipe(Layer.withSpan('Building configuration live Layer'));
 
   /**
    * Test configuration layer. These values must not change so tests always happen in the same
