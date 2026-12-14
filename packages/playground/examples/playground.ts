@@ -4,7 +4,7 @@ import { NodeRuntime } from '@effect/platform-node';
 import { Array, Cause, Console, Effect, Exit, HashSet, pipe, Runtime } from 'effect';
 import { Url } from 'effect/http';
 
-import * as InternalLoggingHub from './internal/Logging/services/LoggingHub.js';
+import * as InternalLoggingHub from './internal/logging/services/LoggingHub.js';
 import * as InternalCompiledSchemas from './internal/services/CompiledSchemas.js';
 import * as InternalProgConfig from './internal/services/ProgConfig.js';
 

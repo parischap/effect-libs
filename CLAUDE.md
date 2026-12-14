@@ -2,7 +2,7 @@
 
 # General
 
-Repo of libraries complementing the `effect` ecosystem. Packages `effect-report` and `node-effect-lib` are outdated and must never be handled even when the request is for the whole repo. Package `playground` is a playground to try out `effect@` code. Do not handle if request is for the whole repo. Handle only if specifically requested.
+Repo of libraries complementing the `effect` ecosystem. Package `node-effect-lib` is outdated and must never be handled even when the request is for the whole repo. Package `playground` is a playground to try out `effect@` code. Do not handle if request is for the whole repo. Handle only if specifically requested.
 
 Some packages define a module prefix to avoid collisions:
 
