@@ -55,6 +55,15 @@ export interface Type extends Action.Type {
   readonly [TypeId]: TypeId;
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Style,
+};
+
 /**
  * Equivalence
  *

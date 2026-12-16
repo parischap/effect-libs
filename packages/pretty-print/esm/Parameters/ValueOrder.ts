@@ -20,6 +20,15 @@ import * as InternalPPValue from '../internal/stringification/Value.js';
  * @category Models
  */
 export interface Type extends Order.Order<InternalPPValue.Any> {}
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as ValueOrder,
+};
 /**
  * Order instance based on the `protoDepth` property, lowest depth first
  *

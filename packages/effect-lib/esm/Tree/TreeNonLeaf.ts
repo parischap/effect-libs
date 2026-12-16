@@ -67,6 +67,15 @@ export class Type<out A, out B> extends InternalMTreeNode.Type<A> {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as TreeNonLeaf,
+};
+
 /**
  * Builds a non-leaf node from `value` and `forest`.
  *

@@ -86,6 +86,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as StyleMap,
+};
+
 /**
  * Constructor of a PPStyleMap
  *

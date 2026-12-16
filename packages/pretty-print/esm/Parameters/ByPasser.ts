@@ -103,6 +103,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as ByPasser,
+};
+
 /**
  * Constructor of a PPByPasser
  *

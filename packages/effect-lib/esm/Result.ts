@@ -40,6 +40,15 @@ import * as Result from 'effect/Result';
  */
 export type Type<A, E = never> = Result.Result<A, E>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Result,
+};
+
 /**
  * Converts a `Result<A, E>` whose failure channel may include `NoSuchElementError` into a
  * `Result<Option<A>, Exclude<E, NoSuchElementError>>`.

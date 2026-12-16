@@ -43,6 +43,15 @@ export enum Type {
   Left = 1,
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as StringFillPosition,
+};
+
 /**
  * Returns the lowercase string representation of `self` (`'left'` or `'right'`).
  *

@@ -77,6 +77,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as PropertyFilter,
+};
+
 /**
  * Constructor of a PPPropertyFilter
  *

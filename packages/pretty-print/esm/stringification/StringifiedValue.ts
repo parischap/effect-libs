@@ -27,6 +27,15 @@ import type * as InternalPPStringifiedProperties from '../internal/stringificati
 // Don't use an interface because it does not work with MArray.InferTail
 export type Type = MTypes.OverOne<ASText.Type>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as StringifiedValue,
+};
+
 /**
  * Equivalence for StringifiedValue's.
  *

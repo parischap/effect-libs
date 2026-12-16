@@ -181,6 +181,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as NonPrimitiveParameters,
+};
+
 /**
  * Constructor of a `PPNonPrimitiveParameters`. Only `id` and `isApplicableTo` are required; every
  * other field is optional and falls back to the module-level default after merging.

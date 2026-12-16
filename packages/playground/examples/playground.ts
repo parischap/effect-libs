@@ -1,8 +1,15 @@
 import process, { getActiveResourcesInfo } from 'node:process';
 
-import { NodeRuntime } from '@effect/platform-node';
-import { Array, Cause, Console, Effect, Exit, HashSet, pipe, Runtime } from 'effect';
+import * as NodeRuntime from '@effect/platform-node/NodeRuntime';
+import { pipe } from 'effect';
+import * as Array from 'effect/Array';
+import * as Cause from 'effect/Cause';
+import * as Console from 'effect/Console';
+import * as Effect from 'effect/Effect';
+import * as Exit from 'effect/Exit';
+import * as HashSet from 'effect/HashSet';
 import { Url } from 'effect/http';
+import * as Runtime from 'effect/Runtime';
 
 import * as InternalLoggingHub from './internal/logging/services/LoggingHub.js';
 import * as InternalCompiledSchemas from './internal/services/CompiledSchemas.js';

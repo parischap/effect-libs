@@ -47,6 +47,15 @@ import * as InternalMRoundingOptionCorrecter from './internal/RoundingOptionCorr
  */
 export type Type = BigDecimal.BigDecimal;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as BigDecimal,
+};
+
 /**
  * `BigDecimal` instance representing `0`.
  *

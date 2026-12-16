@@ -43,7 +43,7 @@ export class Type<in C> extends MData.Class {
   readonly style: (c: C) => ASStyle.Type;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type<unknown>) {
       return this.id;
     };
@@ -61,6 +61,15 @@ export class Type<in C> extends MData.Class {
     return TypeId;
   }
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as ContextStyler,
+};
 
 /**
  * Type of an ASContextStyler to which any ASContextStyler can be assigned

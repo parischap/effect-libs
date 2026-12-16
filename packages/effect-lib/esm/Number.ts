@@ -52,6 +52,15 @@ import * as InternalMRoundingOptionCorrecter from './internal/RoundingOptionCorr
  */
 export type Type = number;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Number,
+};
+
 const bigDecimalMinSafeInteger = BigDecimal.make(BigInt.BigInt(Number.MIN_SAFE_INTEGER), 0);
 const bigDecimalMaxSafeInteger = BigDecimal.make(BigInt.BigInt(Number.MAX_SAFE_INTEGER), 0);
 

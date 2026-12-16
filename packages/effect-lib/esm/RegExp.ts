@@ -37,6 +37,15 @@ import * as MRegExpString from './RegExpString.js';
  */
 export type Type = RegExp;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as RegExp,
+};
+
 /**
  * Builds a `RegExp` from a pattern string, optionally with `flags`.
  *

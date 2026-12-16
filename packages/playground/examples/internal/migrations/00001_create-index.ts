@@ -1,4 +1,4 @@
-import { Effect } from 'effect';
+import * as Effect from 'effect/Effect';
 import { SqlClient } from 'effect/sql';
 
 export default Effect.gen(function* () {

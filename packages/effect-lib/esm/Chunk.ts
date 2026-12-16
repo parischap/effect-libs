@@ -44,6 +44,15 @@ import * as MFunction from './Function.js';
  */
 export interface Type<out A> extends Chunk.Chunk<A> {}
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Chunk,
+};
+
 /**
  * Returns `true` if the length of `self` is exactly `l`.
  *

@@ -55,3 +55,12 @@ export class Type extends Data.TaggedError(moduleTag)<{
   readonly moduleName: string;
   readonly libraryName: string;
 }> {}
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as PortError,
+};

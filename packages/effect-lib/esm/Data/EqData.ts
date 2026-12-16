@@ -100,6 +100,15 @@ export type Type = MData.Type &
     [hasSameTypeMarkerAsSymbol](that: unknown): boolean;
   };
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as EqData,
+};
+
 /**
  * Abstract base class adding `Equal.Equal` to {@link "./Data.js" | `MData.Class`}.
  *

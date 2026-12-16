@@ -121,6 +121,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as NonPrimitiveFormatter,
+};
+
 /**
  * Constructor
  *

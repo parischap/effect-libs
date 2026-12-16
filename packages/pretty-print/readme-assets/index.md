@@ -540,6 +540,10 @@ See [`examples/with-property-filter-and-sort.ts`](examples/with-property-filter-
 
 # Changelog
 
+## 1.6.0
+
+- **Added** a type alias named like the module for the `Type` export of all modules (e.g. `PPOption.Option`).
+
 ## 1.0.1 → 1.0.10
 
 Improved documentation.

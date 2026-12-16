@@ -1,6 +1,8 @@
-import { NodeFileSystem, NodePath, NodeChildProcessSpawner } from '@effect/platform-node';
-import { PgMigrator } from '@effect/sql-pg';
-import { Layer } from 'effect';
+import * as NodeChildProcessSpawner from '@effect/platform-node/NodeChildProcessSpawner';
+import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem';
+import * as NodePath from '@effect/platform-node/NodePath';
+import * as PgMigrator from '@effect/sql-pg/PgMigrator';
+import * as Layer from 'effect/Layer';
 import { Migrator } from 'effect/sql';
 
 import * as Db from './Db.js';

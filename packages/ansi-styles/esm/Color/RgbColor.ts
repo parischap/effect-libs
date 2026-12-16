@@ -91,6 +91,15 @@ export class Type extends ASColor.Type {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as RgbColor,
+};
+
 /**
  * Equivalence
  *

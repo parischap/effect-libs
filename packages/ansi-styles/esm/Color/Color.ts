@@ -62,7 +62,7 @@ export abstract class Type
   }
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return this.foregroundId;
     };
@@ -73,6 +73,15 @@ export abstract class Type
     return TypeId;
   }
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Color,
+};
 
 /**
  * Gets the foreground id of `self`

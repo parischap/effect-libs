@@ -16,6 +16,15 @@ import * as MTemplateSeparator from './TemplateSeparator.js';
  */
 export type Type<N extends string, T> = MTemplateSeparator.Type | MTemplatePlaceholder.Type<N, T>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as TemplatePart,
+};
+
 /**
  * Type guard
  *

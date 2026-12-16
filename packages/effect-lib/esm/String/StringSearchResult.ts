@@ -92,6 +92,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as StringSearchResult,
+};
+
 /**
  * Builds a search result.
  *

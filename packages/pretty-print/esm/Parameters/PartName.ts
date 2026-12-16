@@ -19,3 +19,12 @@ export type Type =
   | 'NonPrimitiveValueMarks'
   | 'Tab'
   | 'Tag';
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as PartName,
+};

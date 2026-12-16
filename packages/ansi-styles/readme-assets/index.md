@@ -250,6 +250,10 @@ console.log(pos1BasedAllColorsFormatterInValue1Context('foo'));
 
 # Changelog
 
+## 1.6.0
+
+- **Added** a type alias named like the module for the `Type` export of all modules (e.g. `ASStyle.Style`).
+
 ## 1.0.1 → 1.0.10
 
 Improved documentation.

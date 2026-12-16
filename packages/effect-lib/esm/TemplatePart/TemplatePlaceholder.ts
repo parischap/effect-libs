@@ -26,6 +26,7 @@ import * as Tuple from 'effect/Tuple';
 import type * as MTypes from '../types/types.js';
 
 import * as MData from '../Data/Data.js';
+import * as MFunction from '../Function.js';
 import * as MInputError from '../InputError.js';
 import * as InternalMNumberBase10Formatter from '../internal/NumberBase10Format/NumberBase10Formatter.js';
 import * as InternalMString from '../internal/String.js';
@@ -103,6 +104,15 @@ export class Type<out N extends string, in out T> extends MData.Class {
     return TypeId;
   }
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as TemplatePlaceholder,
+};
 type TemplatePlaceholderFormatter<N extends string, T> = Type<N, T>['formatter'];
 type TemplatePlaceholderParser<N extends string, T> = Type<N, T>['parser'];
 
@@ -483,7 +493,7 @@ export const mappedLiterals = <const N extends string, T>({
     HashMap.fromIterable,
   );
 
-  const isTheStartOf = Function.flip(String.startsWith);
+  const isTheStartOf = MFunction.flipDual(String.startsWith);
   const flippedTakeRightBut = Function.flip(InternalMString.takeRightBut);
 
   return make({

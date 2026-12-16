@@ -30,7 +30,7 @@ export class Type extends MData.Class {
   readonly styles: ASStyles.Type;
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return pipe(this.styles, ASStyles.toString, MString.append('Palette'));
     };
@@ -52,6 +52,15 @@ export class Type extends MData.Class {
     return TypeId;
   }
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Palette,
+};
 
 /**
  * Constructor

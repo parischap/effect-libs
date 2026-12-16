@@ -52,6 +52,15 @@ import type * as MTypes from './types/types.js';
  */
 export type Type = MTypes.NonPrimitive;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Struct,
+};
+
 /**
  * Utility type computing the result of `{ ...first, ...second }`.
  *

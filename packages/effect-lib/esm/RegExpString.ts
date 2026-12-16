@@ -54,6 +54,15 @@ import * as MArray from './Array.js';
  */
 export type Type = string;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as RegExpString,
+};
+
 /**
  * Size of a group of digits separated by a thousand separator (e.g. `1,234,567`).
  *

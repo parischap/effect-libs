@@ -69,6 +69,15 @@ import * as MPredicate from './Predicate.js';
  */
 export interface Type<out A> extends ReadonlyArray<A> {}
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Array,
+};
+
 /**
  * Returns `true` if the length of `self` is exactly `l`.
  *

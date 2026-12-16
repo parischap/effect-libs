@@ -83,6 +83,15 @@ export type idSymbolResult = string | (() => string);
  */
 export type Type = Pipeable.Pipeable & Inspectable.Inspectable & { [idSymbol](): idSymbolResult };
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Data,
+};
+
 /**
  * Abstract base class providing `Pipeable` and `Inspectable` for value objects.
  *

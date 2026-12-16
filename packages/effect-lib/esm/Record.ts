@@ -48,6 +48,15 @@ import * as MPredicate from './Predicate.js';
  */
 export type Type<K extends string | symbol, A> = Record.ReadonlyRecord<K, A>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Record,
+};
+
 /**
  * Returns the value at `key` in `self` without checking that the key exists.
  *

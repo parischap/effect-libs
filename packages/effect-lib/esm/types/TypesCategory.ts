@@ -55,6 +55,15 @@ export enum Type {
   Function = 9,
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as TypesCategory,
+};
+
 /**
  * Builds the category of `u`.
  *

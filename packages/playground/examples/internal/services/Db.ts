@@ -1,5 +1,6 @@
-import { PgClient } from '@effect/sql-pg';
-import { Effect, Layer } from 'effect';
+import * as PgClient from '@effect/sql-pg/PgClient';
+import * as Effect from 'effect/Effect';
+import * as Layer from 'effect/Layer';
 
 import * as ProgConfig from './ProgConfig.js';
 

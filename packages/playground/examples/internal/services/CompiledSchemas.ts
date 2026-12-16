@@ -1,6 +1,9 @@
-import { NodePath } from '@effect/platform-node';
-import { Effect, pipe, Path, Layer } from 'effect';
+import * as NodePath from '@effect/platform-node/NodePath';
+import { pipe } from 'effect';
+import * as Effect from 'effect/Effect';
 import { Url } from 'effect/http';
+import * as Layer from 'effect/Layer';
+import * as Path from 'effect/Path';
 
 import * as Constants from './Constants.js';
 
@@ -15,21 +18,11 @@ export const layer = (entryModuleUrl: URL) =>
     Effect.gen(function* () {
       const { fromFileUrl, join, relative } = yield* Path.Path;
       const { compiledSchemasRelativePath } = yield* Constants.Constants;
-      const entryModulePath = yield* pipe(
-        entryModuleUrl,
-        fromFileUrl
-      );
+      const entryModulePath = yield* pipe(entryModuleUrl, fromFileUrl);
 
-      const currentModuleUrl = yield* pipe(
-        import.meta.url,
-        Url.fromString,
-        Effect.fromResult,
-      );
+      const currentModuleUrl = yield* pipe(import.meta.url, Url.fromString, Effect.fromResult);
 
-      const currentModulePath = yield* pipe(
-        currentModuleUrl,
-        fromFileUrl,
-      );
+      const currentModulePath = yield* pipe(currentModuleUrl, fromFileUrl);
 
       const compiledSchemasAbsolutePath = join(entryModulePath, compiledSchemasRelativePath);
 

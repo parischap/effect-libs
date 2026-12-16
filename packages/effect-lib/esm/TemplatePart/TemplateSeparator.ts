@@ -51,6 +51,15 @@ export class Type extends MData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as TemplateSeparator,
+};
+
 const _make = (params: MTypes.Data<Type>): Type => Type.make(params);
 
 /**

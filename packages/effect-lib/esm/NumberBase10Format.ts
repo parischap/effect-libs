@@ -474,6 +474,15 @@ export class Type extends MData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as NumberBase10Format,
+};
+
 type IntegerPartPadding = Type['integerPartPadding'];
 
 /**

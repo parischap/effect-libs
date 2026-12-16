@@ -89,6 +89,15 @@ import * as MStringSearchResult from './StringSearchResult.js';
  */
 export type Type = string;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as String,
+};
+
 /**
  * Converts a number to a string using a specified radix:
  *
@@ -552,7 +561,7 @@ export const takeRightFrom =
       searchRight(regexp),
       Option.map((searchResult) => searchResult.endIndex),
       Option.getOrElse(() => 0),
-      Function.flip(String.slice)(self),
+      MFunction.flipDual(String.slice)(self),
     );
 
 /**

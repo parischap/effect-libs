@@ -44,6 +44,15 @@ import type * as MTypes from './types/types.js';
  */
 export type Type = bigint;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as BigInt,
+};
+
 /**
  * Builds a `bigint` from a `string`, `number`, or `boolean`. Number values must be integers (throws
  * otherwise). Boolean value `true` becomes `1n`, and `false` becomes `0n`. String values must

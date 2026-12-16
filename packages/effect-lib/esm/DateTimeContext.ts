@@ -126,6 +126,15 @@ export class Type extends MData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as DateTimeContext,
+};
+
 /**
  * Constructs a `MDateTimeContext` from translations provided as strings
  *

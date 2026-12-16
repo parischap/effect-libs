@@ -21,6 +21,15 @@ import * as InternalPPValue from '../internal/stringification/Value.js';
  */
 export type Type = ASContextStyler.Type<InternalPPValue.Any>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Style,
+};
+
 /**
  * Constructor of a palette-based depth-indexed `PPStyle` that picks a color from `palette` using
  * the current nesting depth of the value being rendered. Useful for bracket coloring.

@@ -211,6 +211,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Parameters,
+};
+
 /**
  * Constructor of a PPParameters
  *

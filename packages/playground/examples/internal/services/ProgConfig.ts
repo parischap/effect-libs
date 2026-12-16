@@ -1,5 +1,12 @@
-import { NodeFileSystem } from '@effect/platform-node';
-import { Config, ConfigProvider, Context, Effect, FileSystem, Layer, pipe, Redacted } from 'effect';
+import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem';
+import { pipe } from 'effect';
+import * as Config from 'effect/Config';
+import * as ConfigProvider from 'effect/ConfigProvider';
+import * as Context from 'effect/Context';
+import * as Effect from 'effect/Effect';
+import * as FileSystem from 'effect/FileSystem';
+import * as Layer from 'effect/Layer';
+import * as Redacted from 'effect/Redacted';
 
 import * as Constants from './Constants.js';
 

@@ -389,6 +389,15 @@ export class Type extends MEqData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Stringifier,
+};
+
 /**
  * Constructs a `PPStringifier` from a `PPParameters` instance
  *

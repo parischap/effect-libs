@@ -30,3 +30,12 @@ export enum Type {
    */
   AllAndActualIfDifferent = 4,
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as PropertyNumberDisplayOption,
+};

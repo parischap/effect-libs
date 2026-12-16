@@ -79,6 +79,15 @@ type TypeId = typeof TypeId;
  */
 export type Type<A, B> = MTreeLeaf.Type<B> | MTreeNonLeaf.Type<A, B>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Tree,
+};
+
 /**
  * Tests whether `u` is a leaf node.
  *

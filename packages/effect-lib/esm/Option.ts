@@ -35,6 +35,15 @@ import * as Option from 'effect/Option';
  */
 export type Type<A> = Option.Option<A>;
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Option,
+};
+
 /**
  * Tagged union representing "an optional `A`" using whichever shape callers find natural: an
  * `Option<A>`, a bare `A`, or `null`/`undefined`.

@@ -97,6 +97,15 @@ export class Type<out Input, out Output, out Rest extends Input> extends MData.C
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Match,
+};
+
 /**
  * Builds a new matcher.
  *

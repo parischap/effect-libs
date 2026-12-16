@@ -100,6 +100,15 @@ export enum Token {
  */
 export interface Type extends ReadonlyArray<string | Token> {}
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as DateTimeFormat,
+};
+
 /**
  * Constructs a `MDateTimeFormat` from the given `string` separators and `Token`'s
  *

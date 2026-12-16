@@ -56,7 +56,7 @@ export class Type extends MEqData.Class {
   }
 
   /** Returns the `id` of `this` */
-  [MData.idSymbol](): (() => string) {
+  [MData.idSymbol](): () => string {
     return function idSymbol(this: Type) {
       return toAnsiString(this);
     };
@@ -82,6 +82,15 @@ export class Type extends MEqData.Class {
     return TypeId;
   }
 }
+
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Text,
+};
 
 const _equivalence = Array.makeEquivalence(ASUnistyledText.equivalence);
 /**

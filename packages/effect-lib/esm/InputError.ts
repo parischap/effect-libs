@@ -69,6 +69,15 @@ export class Type extends Data.TaggedError(moduleTag)<{
   readonly message: string;
 }> {}
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as InputError,
+};
+
 const nameLabel: MTypes.OneArgFunction<string | undefined, string> = flow(
   Option.liftPredicate(Predicate.isString),
   Option.getOrElse(Function.constant('value')),

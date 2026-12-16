@@ -167,6 +167,15 @@ export class Type<in out A, in out B> extends MData.Class {
   }
 }
 
+export type {
+  /**
+   * Type alias
+   *
+   * @category Models
+   */
+  Type as Cache,
+};
+
 /**
  * Builds a new cache backed by `lookUp`.
  *
