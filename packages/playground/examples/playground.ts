@@ -57,3 +57,18 @@ const runnable = Effect.gen(function* () {
 });
 
 NodeRuntime.runMain(runnable, { teardown });
+
+import { Schema } from 'effect';
+import { Brand } from 'effect';
+
+// the existing branded type
+type UserId = string & Brand.Brand<'UserId'>;
+
+const UserId = Brand.nominal<UserId>();
+
+// Define a schema for the branded type
+const UserIdSchema = Schema.revealCodec(Schema.String.pipe(Schema.fromBrand('UserId', UserId)));
+
+const UserId: Schema.Codec<number & Brand.Brand<'UserId'>, string> = Schema.FiniteFromString.pipe(
+  Schema.brand('UserId'),
+);
